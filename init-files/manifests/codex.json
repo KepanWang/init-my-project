@@ -1,0 +1,24 @@
+{
+  "name": "codex",
+  "description": "Common project framework plus Codex skill adapters.",
+  "files": [
+    {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
+    {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
+    {"src": "common/DECISIONS.md", "dest": "DECISIONS.md"},
+    {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
+    {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
+    {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"},
+    {"src": "common/memory-bank", "dest": "memory-bank"},
+    {"src": "common/workflows", "dest": "workflows"},
+    {"src": "common/docs/workflow", "dest": "docs/workflow"},
+    {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
+    {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
+    {"src": "adapters/codex/.codex", "dest": ".codex"}
+  ],
+  "next_steps": [
+    "Open the project with Codex tooling.",
+    "Review AGENTS.md and PROJECT.md.",
+    "Use discovery to clarify project context and first requirements.",
+    "Use Codex skills as thin wrappers around workflows/."
+  ]
+}

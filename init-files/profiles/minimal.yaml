@@ -1,0 +1,3 @@
+type: minimal
+description: Core project memory and operating rules only.
+manifest: manifests/minimal.json

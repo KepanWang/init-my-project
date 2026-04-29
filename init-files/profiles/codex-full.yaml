@@ -1,0 +1,4 @@
+type: codex-full
+description: Codex profile plus preview deployment placeholder.
+manifest: manifests/codex-full.json
+full: true

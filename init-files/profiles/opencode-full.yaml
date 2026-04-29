@@ -1,0 +1,4 @@
+type: opencode-full
+description: OpenCode profile plus preview deployment placeholder.
+manifest: manifests/opencode-full.json
+full: true

@@ -1,0 +1,3 @@
+type: codex
+description: Common framework plus Codex skill adapters.
+manifest: manifests/codex.json

@@ -1,0 +1,17 @@
+{
+  "name": "minimal",
+  "description": "Core project memory and operating rules only.",
+  "files": [
+    {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
+    {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
+    {"src": "common/DECISIONS.md", "dest": "DECISIONS.md"},
+    {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
+    {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
+    {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"}
+  ],
+  "next_steps": [
+    "Review AGENTS.md and PROJECT.md.",
+    "Use /discovery to clarify project context and first requirements.",
+    "Replace placeholder commands with real project commands."
+  ]
+}
