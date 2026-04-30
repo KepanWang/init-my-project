@@ -26,6 +26,8 @@
 - Localized core templates and workflows into concise Chinese while preserving command names, file names, paths, and workflow step names.
 - Synced the new compact `AGENTS.md` source-priority model with `docs/workflow/source-of-truth.md` and `workflows/autopilot.md`.
 - Kept `workflows/lessons.md` available for on-demand use, but intentionally left it out of high-frequency `AGENTS.md`.
+- Added `workflows/plan-prep.md` plus OpenCode `/plan-prep` and Codex `plan-prep` adapters.
+- Inserted `/plan-prep` between `/speckit.clarify` and `/speckit.plan` in the help flow, manifests, and validation checks.
 - Updated root `AGENTS.md` with architecture, export profile, workflow source-of-truth, and generated-project boundary rules.
 
 ## Verification
@@ -46,6 +48,7 @@
 - Passing: generated opencode/codex templates contain no `INIT_QUESTIONNAIRE`, empty standalone `-` placeholders, or old inert validation/test placeholder messages.
 - Passing: generated opencode critical sizes: `AGENTS.md` 1494 bytes, `docs/workflow/constitution-seed.md` 1262 bytes, `workflows/autopilot.md` 814 bytes.
 - Passing: final opencode/codex export validation after source-priority sync. Current key sizes: `AGENTS.md` 1550 bytes, `workflows/autopilot.md` 1040 bytes, `docs/workflow/source-of-truth.md` 819 bytes.
+- Passing: `plan-prep` integration validation for `opencode` and `codex` exports, including generated workflow/adapter files and `init-my-project -h` flow output.
 - Failing: none known.
 - Not run: full export for every profile into separate directories.
 

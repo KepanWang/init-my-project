@@ -21,6 +21,7 @@
     "Open the project with Codex tooling.",
     "Review AGENTS.md and PROJECT.md.",
     "Use discovery to clarify project context and first requirements.",
+    "Use plan-prep before /speckit.plan.",
     "Replace placeholder validation and preview deployment scripts."
   ]
 }

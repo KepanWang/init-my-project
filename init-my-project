@@ -59,6 +59,10 @@ usage() {
     '    # Purpose: resolve ambiguities in the feature spec before planning.' \
     '    # Output: clarified spec and documented answers/open questions.' \
     '    ↓' \
+    '  /plan-prep' \
+    '    # Purpose: turn `spec.md` into better planning input before `/speckit.plan`.' \
+    '    # Output: Plan Prep Draft with constraints, architecture direction, validation strategy, risks, and a suggested `/speckit.plan` prompt.' \
+    '    ↓' \
     '  /speckit.plan  (from Spec Kit)' \
     '    # Purpose: turn the spec into an implementation approach.' \
     '    # Output: specs/<feature>/plan.md.' \

@@ -15,6 +15,7 @@ required_files=(
   "RUNBOOK.md"
   "workflows/discovery.md"
   "workflows/spec-prep.md"
+  "workflows/plan-prep.md"
   "workflows/autopilot.md"
   "docs/workflow/constitution-seed.md"
 )
