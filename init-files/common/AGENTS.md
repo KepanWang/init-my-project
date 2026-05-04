@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Spec Kit + workflows 管理 AI 开发。
+Spec Kit + exported scaffolding + workflows 管理 AI 开发。
 
 ## 事实源优先级
 

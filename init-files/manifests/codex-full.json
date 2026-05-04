@@ -15,7 +15,8 @@
     {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
     {"src": "common/scripts/deploy-preview.sh", "dest": "scripts/deploy-preview.sh"},
-    {"src": "adapters/codex/.codex", "dest": ".codex"}
+    {"src": "adapters/codex/.specify", "dest": ".specify"},
+    {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
     "Open the project with Codex tooling.",

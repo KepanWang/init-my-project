@@ -20,7 +20,7 @@ This repository maintains the bootstrap files used when creating a new OpenCode 
 - Treat `init-files/common/` as the source of reusable cross-agent project rules, workflows, memory templates, docs, and validation scripts.
 - Treat `init-files/adapters/<tool>/` as thin tool-specific wrappers around common workflows.
 - Do not duplicate full workflow logic across adapters. Update `common/workflows/` first, then adjust adapters only when the tool interface requires it.
-- Do not store Spec Kit generated state or seed folders in `init-files/`; `specify init` owns `.specify/` in generated projects.
+- Vendored Spec Kit scaffolding for supported profiles may live under `init-files/adapters/<tool>/` when it is intentionally exported as static bootstrap content.
 - Do not include `specs/<feature>/` directories in initial exports. Feature specs are created after a real requirement exists.
 
 ## Export Profiles
@@ -78,7 +78,7 @@ This repository maintains the bootstrap files used when creating a new OpenCode 
 
 - Preview repository state: `git status --short --branch`
 - Review templates: `ls init-files`
-- Preview export: `init-my-project /path/to/target opencode --dry-run --no-git-init --no-specify-init`
+- Preview export: `init-my-project /path/to/target opencode --dry-run --no-git-init`
 - Export default OpenCode templates: `init-my-project /path/to/target`
 - Export minimal templates: `init-my-project /path/to/target minimal`
 - Force overwrite during export: `init-my-project /path/to/target opencode --force`
@@ -95,7 +95,7 @@ This repository maintains the bootstrap files used when creating a new OpenCode 
 - `init-files/common/workflows/`: reusable workflow source of truth.
 - `init-files/common/docs/workflow/`: workflow documentation exported to target projects.
 - `init-files/adapters/opencode/`: OpenCode command wrappers around common workflows.
-- `init-files/adapters/codex/`: Codex skill wrappers around common workflows.
+- `init-files/adapters/codex/`: Codex agent skills plus vendored Spec Kit scaffolding.
 - `init-files/manifests/`: script-friendly source-to-destination copy lists.
 - `init-files/profiles/`: human-friendly profile descriptors.
 - `init-files/experience/`: candidate layer for cross-project experience extraction.

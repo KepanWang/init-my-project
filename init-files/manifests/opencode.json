@@ -1,6 +1,6 @@
 {
   "name": "opencode",
-  "description": "Common project framework plus OpenCode command adapters.",
+  "description": "Common project framework plus vendored OpenCode Spec Kit scaffold and command adapters.",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -13,6 +13,7 @@
     {"src": "common/docs/workflow", "dest": "docs/workflow"},
     {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
+    {"src": "adapters/opencode/.specify", "dest": ".specify"},
     {"src": "adapters/opencode/.opencode", "dest": ".opencode"}
   ],
   "next_steps": [

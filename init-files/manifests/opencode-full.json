@@ -15,6 +15,7 @@
     {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
     {"src": "common/scripts/deploy-preview.sh", "dest": "scripts/deploy-preview.sh"},
+    {"src": "adapters/opencode/.specify", "dest": ".specify"},
     {"src": "adapters/opencode/.opencode", "dest": ".opencode"}
   ],
   "next_steps": [

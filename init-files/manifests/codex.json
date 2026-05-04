@@ -1,6 +1,6 @@
 {
   "name": "codex",
-  "description": "Common project framework plus Codex skill adapters.",
+  "description": "Common project framework plus vendored Codex Spec Kit scaffold and skills.",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -13,7 +13,8 @@
     {"src": "common/docs/workflow", "dest": "docs/workflow"},
     {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
-    {"src": "adapters/codex/.codex", "dest": ".codex"}
+    {"src": "adapters/codex/.specify", "dest": ".specify"},
+    {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
     "Open the project with Codex tooling.",

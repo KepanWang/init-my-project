@@ -1,3 +1,3 @@
 type: codex
-description: Common framework plus Codex skill adapters.
+description: Common framework plus vendored Codex Spec Kit scaffold and skills.
 manifest: manifests/codex.json
