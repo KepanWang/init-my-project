@@ -1,14 +1,14 @@
 ---
-description: Prepare a technical planning prompt from spec.md
+description: 从 spec.md 准备技术规划 prompt
 agent: plan
 ---
 
-Follow `workflows/plan-prep.md`.
+遵循 `workflows/plan-prep.md`。
 
-Read the current feature `spec.md` plus any relevant `PROJECT.md`, `DECISIONS.md`, `RUNBOOK.md`, and existing constraints. Summarize the implementation need without writing code.
+读取当前 feature 的 `spec.md`，以及相关 `PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md` 和现有约束。在不写代码的前提下总结实现需求。
 
-Output a `Plan Prep Draft` and a suggested `/speckit.plan` prompt.
+输出 `Plan Prep Draft` 和建议的 `/speckit.plan` prompt。
 
-User request:
+用户请求：
 
 $ARGUMENTS

@@ -1,6 +1,6 @@
 ---
 name: "autopilot"
-description: "Execute autonomous implementation using the project autopilot workflow."
+description: "基于项目 autopilot workflow 执行自主实现。"
 compatibility: "Project workflow skill"
 metadata:
   author: "init-my-project"
@@ -9,10 +9,10 @@ metadata:
 
 # Autopilot
 
-Use this skill when the user asks for autonomous implementation.
+当用户要求自主实现时，使用此 skill。
 
-Follow `workflows/autopilot.md`. Respect `AGENTS.md`. Update source-of-truth files as required. Stop on risk conditions.
+遵循 `workflows/autopilot.md`。遵守 `AGENTS.md`。按需更新事实源文件。遇到风险条件时停止。
 
-Read relevant spec, plan, tasks, progress, handoff, and project memory files before implementation. Execute the next small task, validate it, fix failures when feasible, and update task/progress/handoff context.
+实现前读取相关 spec、plan、tasks、progress、handoff 和项目 memory 文件。执行下一个最小任务，验证结果，可修复时修复失败，并更新 task/progress/handoff 上下文。
 
-Output what changed, what was verified, what remains, and any blockers.
+输出已变更内容、已验证内容、剩余事项和 blockers。

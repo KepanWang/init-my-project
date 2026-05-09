@@ -2,44 +2,44 @@
 
 切换 session 前创建/更新 `specs/<feature>/handoff.md`。
 
-## Template
+## 模板
 
 ```md
 # Handoff: <feature>
 
-## Current Objective
+## 当前目标
 
-## Source Of Truth Files
+## 事实源文件
 
-## Current Status
+## 当前状态
 
-## Completed Work
+## 已完成工作
 
-## In Progress
+## 进行中
 
-## Not Started
+## 未开始
 
-## Validation Results
+## 验证结果
 
-### Passing
+### 通过
 
-### Failing
+### 失败
 
-### Not Run
+### 未运行
 
-## Known Issues
+## 已知问题
 
-## Failed Attempts / Do Not Repeat
+## 失败尝试 / 不要重复
 
-## Decisions Made
+## 已做决策
 
-## User Preferences / Explicit Instructions
+## 用户偏好 / 明确指令
 
-## Next Recommended Step
+## 建议下一步
 
-## Stop Conditions
+## 停止条件
 
-## Suggested New Session Prompt
+## 建议的新 Session Prompt
 ```
 
 新 session prompt 必须要求先读 source files，不依赖聊天历史。

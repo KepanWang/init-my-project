@@ -1,31 +1,31 @@
 # Tech Context
 
-Technical context that helps agents work without rediscovering the basics.
+帮助 agent 无需反复摸清基础信息的技术上下文。
 
-## Stack
+## 技术栈
 
-- To be filled after stack, runtime, framework, and package manager are confirmed.
+- 在技术栈、运行时、framework 和 package manager 确认后填写。
 
-## Architecture
+## 架构
 
-- To be filled after repository review or technical planning.
+- 在仓库审查或技术规划后填写。
 
-## Integrations
+## 集成
 
-- To be filled with external services, APIs, queues, data stores, and SDKs.
+- 填写外部服务、APIs、queues、data stores 和 SDKs。
 
-## Local Setup
+## 本地初始化
 
-- To be filled with prerequisites and setup commands.
+- 填写前置条件和初始化命令。
 
-## Testing Strategy
+## 测试策略
 
-- To be filled with unit, integration, end-to-end, and manual QA expectations.
+- 填写单元、集成、端到端和手动 QA 的预期。
 
-## Deployment Model
+## 部署模型
 
-- To be filled with deployment targets, environments, release triggers, and rollback model.
+- 填写部署目标、环境、发布触发方式和回滚模型。
 
-## Security Constraints
+## 安全约束
 
-- To be filled with credential, data handling, compliance, and no-go rules.
+- 填写凭证、数据处理、合规和 no-go 规则。

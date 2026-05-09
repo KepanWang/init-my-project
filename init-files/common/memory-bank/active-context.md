@@ -1,27 +1,27 @@
 # Active Context
 
-Current working state. Update this more frequently than stable context files.
+当前工作态。更新频率应高于稳定上下文文件。
 
-## Current Focus
+## 当前焦点
 
-- No active focus recorded yet.
+- 尚未记录当前焦点。
 
-## Active Feature
+## 当前功能
 
-- No active feature selected yet.
+- 尚未选择当前 feature。
 
-## Current Branch
+## 当前分支
 
-- To be filled by the agent at session start when relevant.
+- 在相关会话开始时由 agent 填写。
 
-## Blockers
+## 阻塞项
 
-- No blockers recorded yet.
+- 尚未记录 blocker。
 
-## Next Step
+## 下一步
 
-- Run `/office-hours` or `/discovery` if project context or requirements are unclear.
+- 如果项目上下文或需求不清，先运行 `/office-hours` 或 `/discovery`。
 
-## Recently Touched Files
+## 最近改动文件
 
-- No files recorded yet.
+- 尚未记录相关文件。

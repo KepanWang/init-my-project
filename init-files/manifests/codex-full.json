@@ -1,6 +1,6 @@
 {
   "name": "codex-full",
-  "description": "Codex profile plus preview deployment placeholder.",
+  "description": "Codex profile，加上预览部署占位内容。",
   "extends": "codex",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
@@ -19,10 +19,10 @@
     {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
-    "Open the project with Codex tooling.",
-    "Review AGENTS.md and PROJECT.md.",
-    "Use discovery to clarify project context and first requirements.",
-    "Use plan-prep before /speckit.plan.",
-    "Replace placeholder validation and preview deployment scripts."
+    "使用 Codex tooling 打开项目。",
+    "先阅读 AGENTS.md 和 PROJECT.md。",
+    "使用 discovery 澄清项目上下文和第一批需求。",
+    "在 /speckit.plan 前先用 plan-prep。",
+    "把占位的校验和预览部署脚本替换为真实脚本。"
   ]
 }

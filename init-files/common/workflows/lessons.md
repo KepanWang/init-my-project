@@ -2,16 +2,16 @@
 
 提取候选经验，只建议目的地，不自动写入 `AGENTS.md`。
 
-## Output
+## 输出
 
 ```md
-# Lessons Candidate Report
+# 经验候选报告
 
-## Candidate Lessons
+## 候选经验
 
-## Evidence
+## 证据
 
-## Recommended Destination
+## 建议落点
 
 - AGENTS.md:
 - memory-bank/lessons-learned.md:

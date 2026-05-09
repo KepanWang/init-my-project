@@ -1,52 +1,49 @@
 ---
-description: Initialize a Git repository with an initial commit
+description: "初始化 Git 仓库并创建初始提交"
 ---
 
+# 初始化 Git 仓库
 
-<!-- Extension: git -->
-<!-- Config: .specify/extensions/git/ -->
-# Initialize Git Repository
+如果当前项目目录还没有 Git 仓库，则初始化一个新的 Git 仓库。
 
-Initialize a Git repository in the current project directory if one does not already exist.
+## 执行
 
-## Execution
-
-Run the appropriate script from the project root:
+在项目根目录运行对应脚本：
 
 - **Bash**: `.specify/extensions/git/scripts/bash/initialize-repo.sh`
 - **PowerShell**: `.specify/extensions/git/scripts/powershell/initialize-repo.ps1`
 
-If the extension scripts are not found, fall back to:
+如果扩展脚本不存在，则降级为：
 - **Bash**: `git init && git add . && git commit -m "Initial commit from Specify template"`
 - **PowerShell**: `git init; git add .; git commit -m "Initial commit from Specify template"`
 
-The script handles all checks internally:
-- Skips if Git is not available
-- Skips if already inside a Git repository
-- Runs `git init`, `git add .`, and `git commit` with an initial commit message
+脚本会在内部处理所有检查：
+- 如果 Git 不可用则跳过
+- 如果已经位于 Git 仓库内则跳过
+- 执行 `git init`、`git add .` 和 `git commit`，并使用初始提交信息
 
-## Customization
+## 可定制项
 
-Replace the script to add project-specific Git initialization steps:
-- Custom `.gitignore` templates
-- Default branch naming (`git config init.defaultBranch`)
-- Git LFS setup
-- Git hooks installation
-- Commit signing configuration
-- Git Flow initialization
+可以替换该脚本以加入项目专属的 Git 初始化步骤：
+- 自定义 `.gitignore` 模板
+- 默认分支命名（`git config init.defaultBranch`）
+- Git LFS 配置
+- Git hooks 安装
+- 提交签名配置
+- Git Flow 初始化
 
-## Output
+## 输出
 
-On success:
+成功时：
 - `✓ Git repository initialized`
 
-## Graceful Degradation
+## 优雅降级
 
-If Git is not installed:
-- Warn the user
-- Skip repository initialization
-- The project continues to function without Git (specs can still be created under `specs/`)
+如果 Git 未安装：
+- 警告用户
+- 跳过仓库初始化
+- 项目仍可在无 Git 情况下继续使用（仍可在 `specs/` 下创建规格）
 
-If Git is installed but `git init`, `git add .`, or `git commit` fails:
-- Surface the error to the user
-- Stop this command rather than continuing with a partially initialized repository
+如果 Git 已安装，但 `git init`、`git add .` 或 `git commit` 失败：
+- 将错误暴露给用户
+- 终止该命令，不继续使用一个只初始化了一半的仓库

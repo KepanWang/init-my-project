@@ -1,6 +1,6 @@
 ---
 name: "speckit-clarify"
-description: "Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions and encoding answers back into the spec."
+description: "通过最多 5 个高针对性的澄清问题识别当前功能 spec 中定义不足的部分，并将答案回写到 spec 中。"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
@@ -8,17 +8,17 @@ metadata:
 ---
 
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 执行前检查
 
-**Check for extension hooks (before clarification)**:
+**检查 extension hooks（在 clarification 之前）**：
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_clarify` key
 - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
@@ -50,13 +50,13 @@ You **MUST** consider the user input before proceeding (if not empty).
     ```
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
 
-## Outline
+## 执行纲要
 
-Goal: Detect and reduce ambiguity or missing decision points in the active feature specification and record the clarifications directly in the spec file.
+目标：识别并减少当前功能规格中的歧义或缺失的决策点，并将澄清结果直接记录到 spec 文件中。
 
-Note: This clarification workflow is expected to run (and be completed) BEFORE invoking `/speckit-plan`. If the user explicitly states they are skipping clarification (e.g., exploratory spike), you may proceed, but must warn that downstream rework risk increases.
+说明：该澄清流程应当在调用 `/speckit-plan` **之前**运行并完成。如果用户明确表示要跳过澄清（例如 exploratory spike），你可以继续，但必须警告其后续返工风险会增加。
 
-Execution steps:
+执行步骤：
 
 1. Run `.specify/scripts/bash/check-prerequisites.sh --json --paths-only` from repo root **once** (combined `--json --paths-only` mode / `-Json -PathsOnly`). Parse minimal JSON payload fields:
    - `FEATURE_DIR`
@@ -216,9 +216,9 @@ Behavior rules:
 
 Context for prioritization: $ARGUMENTS
 
-## Post-Execution Checks
+## 执行后检查
 
-**Check for extension hooks (after clarification)**:
+**检查 extension hooks（在 clarification 之后）**：
 Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.after_clarify` key
 - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally

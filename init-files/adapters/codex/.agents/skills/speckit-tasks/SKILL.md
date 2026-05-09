@@ -1,197 +1,99 @@
 ---
 name: "speckit-tasks"
-description: "Generate an actionable, dependency-ordered tasks.md for the feature based on available design artifacts."
+description: "基于现有设计产物，为该功能生成一个可执行、按依赖顺序排列的 tasks.md。"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
   source: "templates/commands/tasks.md"
 ---
 
-
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 执行前检查
 
-**Check for extension hooks (before tasks generation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_tasks` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
+**检查 extension hooks（在生成 tasks 之前）**：
+- 检查项目根目录下是否存在 `.specify/extensions.yml`
+- 如果存在，读取它并查找 `hooks.before_tasks` 下的条目
+- 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
+- 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
+- 对每个剩余的 hook，**不要**尝试解析或求值其 `condition` 表达式
+- 对每个可执行 hook，根据其 `optional` 标志输出对应内容；若不存在则静默跳过
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+## 执行纲要
 
-    Prompt: {prompt}
-    To execute: `/{command}`
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
+1. **准备**：在仓库根目录运行 `.specify/scripts/bash/check-prerequisites.sh --json`，并解析 `FEATURE_DIR` 与 `AVAILABLE_DOCS`。所有路径都必须是绝对路径。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
+2. **加载设计文档**：从 `FEATURE_DIR` 读取：
+   - **必需**：`plan.md`（tech stack、libraries、structure）、`spec.md`（带优先级的 user stories）
+   - **可选**：`data-model.md`、`contracts/`、`research.md`、`quickstart.md`
+   - 并非所有项目都有这些文档，应基于实际可用内容生成 tasks
+3. **执行任务生成流程**：
+   - 读取 `plan.md` 并提取 tech stack、libraries、项目结构
+   - 读取 `spec.md` 并提取 user stories 及其优先级（P1、P2、P3...）
+   - 如果存在 `data-model.md`：提取 entities 并映射到 user stories
+   - 如果存在 `contracts/`：将 interface contracts 映射到 user stories
+   - 如果存在 `research.md`：提取用于 setup tasks 的决策
+   - 按 user story 组织生成 tasks
+   - 生成依赖图，展示 user story 完成顺序
+   - 为每个 story 生成并行执行示例
+   - 校验任务完整性（每个 story 都具备独立可测试所需的任务）
+4. **生成 tasks.md**：使用 `.specify/templates/tasks-template.md` 作为结构模板，填入：
+   - 正确的功能名
+   - Phase 1：Setup tasks
+   - Phase 2：Foundational tasks
+   - Phase 3+：每个 user story 一个阶段，按优先级排序
+   - 每个阶段包含：story goal、independent test criteria、tests（如有要求）、implementation tasks
+   - Final Phase：Polish 与 cross-cutting concerns
+   - 每个任务都必须使用严格 checklist 格式、带清晰文件路径、依赖说明和并行示例
+   - 包含 MVP first / incremental delivery 的 implementation strategy
+5. **汇报结果**：输出生成后的 `tasks.md` 路径及摘要：
+   - 总任务数
+   - 每个 user story 的任务数
+   - 识别出的并行机会
+   - 每个 story 的独立测试标准
+   - 建议的 MVP 范围（通常是 User Story 1）
+   - 格式校验结果：确认所有 tasks 都符合 checklist 格式
+6. **检查 extension hooks**：`tasks.md` 生成后，按与前置 hook 相同的规则检查 `hooks.after_tasks`。
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
-    
-    Wait for the result of the hook command before proceeding to the Outline.
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+任务生成上下文：$ARGUMENTS
 
-## Outline
+生成的 `tasks.md` 应当可以直接执行。每个任务都必须足够具体，使 LLM 在不依赖额外上下文的情况下也能完成。
 
-1. **Setup**: Run `.specify/scripts/bash/check-prerequisites.sh --json` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+## 任务生成规则
 
-2. **Load design documents**: Read from FEATURE_DIR:
-   - **Required**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
-   - **Optional**: data-model.md (entities), contracts/ (interface contracts), research.md (decisions), quickstart.md (test scenarios)
-   - Note: Not all projects have all documents. Generate tasks based on what's available.
+**关键要求**：任务**必须**按 user story 组织，以支持独立实现与独立测试。
 
-3. **Execute task generation workflow**:
-   - Load plan.md and extract tech stack, libraries, project structure
-   - Load spec.md and extract user stories with their priorities (P1, P2, P3, etc.)
-   - If data-model.md exists: Extract entities and map to user stories
-   - If contracts/ exists: Map interface contracts to user stories
-   - If research.md exists: Extract decisions for setup tasks
-   - Generate tasks organized by user story (see Task Generation Rules below)
-   - Generate dependency graph showing user story completion order
-   - Create parallel execution examples per user story
-   - Validate task completeness (each user story has all needed tasks, independently testable)
+**Tests 是可选项**：只有当 feature specification 明确要求，或用户明确要求采用 TDD 时，才生成测试任务。
 
-4. **Generate tasks.md**: Use `.specify/templates/tasks-template.md` as structure, fill with:
-   - Correct feature name from plan.md
-   - Phase 1: Setup tasks (project initialization)
-   - Phase 2: Foundational tasks (blocking prerequisites for all user stories)
-   - Phase 3+: One phase per user story (in priority order from spec.md)
-   - Each phase includes: story goal, independent test criteria, tests (if requested), implementation tasks
-   - Final Phase: Polish & cross-cutting concerns
-   - All tasks must follow the strict checklist format (see Task Generation Rules below)
-   - Clear file paths for each task
-   - Dependencies section showing story completion order
-   - Parallel execution examples per story
-   - Implementation strategy section (MVP first, incremental delivery)
+### Checklist 格式（必需）
 
-5. **Report**: Output path to generated tasks.md and summary:
-   - Total task count
-   - Task count per user story
-   - Parallel opportunities identified
-   - Independent test criteria for each story
-   - Suggested MVP scope (typically just User Story 1)
-   - Format validation: Confirm ALL tasks follow the checklist format (checkbox, ID, labels, file paths)
-
-6. **Check for extension hooks**: After tasks.md is generated, check if `.specify/extensions.yml` exists in the project root.
-   - If it exists, read it and look for entries under the `hooks.after_tasks` key
-   - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-   - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-   - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-     - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-     - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-   - For each executable hook, output the following based on its `optional` flag:
-     - **Optional hook** (`optional: true`):
-       ```
-       ## Extension Hooks
-
-       **Optional Hook**: {extension}
-       Command: `/{command}`
-       Description: {description}
-
-       Prompt: {prompt}
-       To execute: `/{command}`
-       ```
-     - **Mandatory hook** (`optional: false`):
-       ```
-       ## Extension Hooks
-
-       **Automatic Hook**: {extension}
-       Executing: `/{command}`
-       EXECUTE_COMMAND: {command}
-       ```
-   - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
-
-Context for task generation: $ARGUMENTS
-
-The tasks.md should be immediately executable - each task must be specific enough that an LLM can complete it without additional context.
-
-## Task Generation Rules
-
-**CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
-
-**Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
-
-### Checklist Format (REQUIRED)
-
-Every task MUST strictly follow this format:
+每个任务都**必须严格遵循**以下格式：
 
 ```text
 - [ ] [TaskID] [P?] [Story?] Description with file path
 ```
 
-**Format Components**:
+1. **Checkbox**：始终以 `- [ ]` 开头
+2. **Task ID**：按执行顺序递增编号（T001、T002、T003...）
+3. **[P] 标记**：仅当任务可并行执行时才加上
+4. **[Story] 标签**：仅 user story 阶段任务必须包含，格式如 `[US1]`
+5. **Description**：清晰动作描述，并包含准确文件路径
 
-1. **Checkbox**: ALWAYS start with `- [ ]` (markdown checkbox)
-2. **Task ID**: Sequential number (T001, T002, T003...) in execution order
-3. **[P] marker**: Include ONLY if task is parallelizable (different files, no dependencies on incomplete tasks)
-4. **[Story] label**: REQUIRED for user story phase tasks only
-   - Format: [US1], [US2], [US3], etc. (maps to user stories from spec.md)
-   - Setup phase: NO story label
-   - Foundational phase: NO story label  
-   - User Story phases: MUST have story label
-   - Polish phase: NO story label
-5. **Description**: Clear action with exact file path
+### 任务组织方式
 
-**Examples**:
+1. **基于 User Stories（spec.md）**：每个 story 自成一个 phase，并将 models、services、interfaces/UI、tests 映射到对应故事。
+2. **基于 Contracts**：每个 interface contract 映射到其服务的 user story；如要求测试，则在实现前加入 contract test task。
+3. **基于 Data Model**：将 entities 映射到需要它们的 story；若被多个故事共享，则放在最早阶段或 Setup 阶段。
+4. **基于 Setup/Infrastructure**：共享基础设施放在 Setup，阻塞任务放在 Foundational，story 专属准备放到对应阶段。
 
-- ✅ CORRECT: `- [ ] T001 Create project structure per implementation plan`
-- ✅ CORRECT: `- [ ] T005 [P] Implement authentication middleware in src/middleware/auth.py`
-- ✅ CORRECT: `- [ ] T012 [P] [US1] Create User model in src/models/user.py`
-- ✅ CORRECT: `- [ ] T014 [US1] Implement UserService in src/services/user_service.py`
-- ❌ WRONG: `- [ ] Create User model` (missing ID and Story label)
-- ❌ WRONG: `T001 [US1] Create model` (missing checkbox)
-- ❌ WRONG: `- [ ] [US1] Create User model` (missing Task ID)
-- ❌ WRONG: `- [ ] T001 [US1] Create model` (missing file path)
+### 阶段结构
 
-### Task Organization
-
-1. **From User Stories (spec.md)** - PRIMARY ORGANIZATION:
-   - Each user story (P1, P2, P3...) gets its own phase
-   - Map all related components to their story:
-     - Models needed for that story
-     - Services needed for that story
-     - Interfaces/UI needed for that story
-     - If tests requested: Tests specific to that story
-   - Mark story dependencies (most stories should be independent)
-
-2. **From Contracts**:
-   - Map each interface contract → to the user story it serves
-   - If tests requested: Each interface contract → contract test task [P] before implementation in that story's phase
-
-3. **From Data Model**:
-   - Map each entity to the user story(ies) that need it
-   - If entity serves multiple stories: Put in earliest story or Setup phase
-   - Relationships → service layer tasks in appropriate story phase
-
-4. **From Setup/Infrastructure**:
-   - Shared infrastructure → Setup phase (Phase 1)
-   - Foundational/blocking tasks → Foundational phase (Phase 2)
-   - Story-specific setup → within that story's phase
-
-### Phase Structure
-
-- **Phase 1**: Setup (project initialization)
-- **Phase 2**: Foundational (blocking prerequisites - MUST complete before user stories)
-- **Phase 3+**: User Stories in priority order (P1, P2, P3...)
-  - Within each story: Tests (if requested) → Models → Services → Endpoints → Integration
-  - Each phase should be a complete, independently testable increment
-- **Final Phase**: Polish & Cross-Cutting Concerns
+- **Phase 1**：Setup（项目初始化）
+- **Phase 2**：Foundational（阻塞性前置条件，**必须**先于所有 user stories 完成）
+- **Phase 3+**：按优先级排列的 User Stories（P1、P2、P3...）
+- **Final Phase**：Polish 与 Cross-Cutting Concerns

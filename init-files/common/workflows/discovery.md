@@ -2,30 +2,30 @@
 
 需求或项目上下文不清时使用。默认只产出 draft；除非用户要求，不改文件。
 
-## Steps
+## 步骤
 
-- 读相关 source of truth。
+- 读取相关事实源。
 - 澄清：目标、用户、结果、场景、范围、non-goals、验收标准。
-- 捕获：关键流程、业务规则、边界、风险、技术栈、命令、外部依赖、部署、安全/凭证/数据规则、no-go、agent 偏好。
-- 区分 confirmed facts 与 assumptions。
+- 记录：关键流程、业务规则、边界、风险、技术栈、命令、外部依赖、部署、安全/凭证/数据规则、no-go、agent 偏好。
+- 区分已确认事实和假设。
 - 输出 `Requirement Discovery Draft`，并判断是否可进入 `/spec-prep`。
 
-## Output
+## 输出
 
 ```md
 # Requirement Discovery Draft
 
-## Problem
+## 问题
 
-## Users
+## 用户
 
-## Goals
+## 目标
 
-## User Scenarios
+## 用户场景
 
-## Functional Requirements
+## 功能需求
 
-## Technical Context
+## 技术上下文
 
 - Runtime/language:
 - Frameworks:
@@ -41,26 +41,26 @@
 - Deployment target:
 - Environment gaps:
 
-## Business Rules
+## 业务规则
 
-## Security And Guardrails
+## 安全与 Guardrails
 
 - Data/credential handling:
 - No-go areas:
 - Agent preferences:
 
-## Edge Cases
+## 边界情况
 
 ## Non-Goals
 
-## Acceptance Criteria
+## 验收标准
 
-## Initial Tasks Or Milestones
+## 初始任务或里程碑
 
-## Open Questions
+## 未决问题
 
-## Ready For Spec
+## 是否可进入 Spec
 
 - Yes/No:
-- Why:
+- 原因:
 ```

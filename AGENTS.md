@@ -1,104 +1,110 @@
 # AGENTS.md
 
-This repository maintains the bootstrap files used when creating a new OpenCode project.
+本仓库维护用于初始化 AI 协作项目的 bootstrap 文件。
 
-## Purpose
+## 目的
 
-- Keep a reusable set of project initialization files under `init-files/`.
-- Keep the root instructions in sync with the bootstrap `init-files/AGENTS.md` template.
-- Provide a script that exports those bootstrap files into any target project directory.
+- 在 `init-files/` 下维护可复用的项目初始化文件集合。
+- 保持根目录说明与 bootstrap `init-files/AGENTS.md` 模板同步。
+- 提供脚本，把这些 bootstrap 文件导出到任意目标项目目录。
 
-## Working Rules
+## 工作规则
 
-- Prefer small, direct changes over broad refactors.
-- Update both `AGENTS.md` files together when changing agent rules.
-- Treat `init-files/` as project templates, not as project-specific runtime state.
-- Preserve user changes in target projects. Export scripts must not overwrite existing files unless explicitly forced.
+- 优先做小而直接的修改，不做大范围重构。
+- 修改 agent 规则时，同时更新两个 `AGENTS.md`。
+- 把 `init-files/` 视为项目模板，而不是项目运行态数据。
+- 保留目标项目中的用户修改；除非显式传入 `--force`，导出脚本不得覆盖已有文件。
 
-## Template Architecture
+## 模板架构
 
-- Treat `init-files/common/` as the source of reusable cross-agent project rules, workflows, memory templates, docs, and validation scripts.
-- Treat `init-files/adapters/<tool>/` as thin tool-specific wrappers around common workflows.
-- Do not duplicate full workflow logic across adapters. Update `common/workflows/` first, then adjust adapters only when the tool interface requires it.
-- Vendored Spec Kit scaffolding for supported profiles may live under `init-files/adapters/<tool>/` when it is intentionally exported as static bootstrap content.
-- Do not include `specs/<feature>/` directories in initial exports. Feature specs are created after a real requirement exists.
+- 将 `init-files/common/` 视为可复用的跨 agent 项目规则、workflow、memory 模板、文档与校验脚本的来源。
+- 将 `init-files/adapters/<tool>/` 视为围绕共享 workflow 的轻量工具适配层。
+- 不要在各 adapter 中复制完整 workflow 逻辑。应先更新 `common/workflows/`，再仅在工具接口确有需要时调整 adapter。
+- 对受支持 profile，若 Spec Kit 脚手架是有意作为静态 bootstrap 内容导出的，可放在 `init-files/adapters/<tool>/` 下。
+- 初始导出中不要包含 `specs/<feature>/` 目录。feature spec 应在真实需求出现后再创建。
 
-## Export Profiles
+## 导出 Profiles
 
-- Export behavior is controlled by explicit profiles and manifests such as `minimal`, `common`, `opencode`, `codex`, and full variants.
-- A generated target project should only receive files relevant to the selected profile.
-- Do not generate multi-agent tool files by default unless the selected profile explicitly requests them.
-- Preserve target project files unless `--force` is explicitly supplied.
-- Keep `--dry-run` support working so users can preview copies before modifying a target project.
+- 导出行为由显式 profile 与 manifest 控制，例如 `minimal`、`common`、`opencode`、`codex` 及其 full 变体。
+- 生成后的目标项目只应获得与所选 profile 相关的文件。
+- 除非所选 profile 明确要求，否则不要默认生成多 agent 工具文件。
+- 除非显式传入 `--force`，否则保留目标项目已有文件。
+- 保持 `--dry-run` 可用，让用户能在真正修改目标项目之前预览复制结果。
 
-## Workflow Source Of Truth
+## Workflow 事实源
 
-- Keep reusable process definitions in `init-files/common/workflows/`.
-- Tool-specific command files under `init-files/adapters/` should invoke, reference, or summarize those workflows instead of redefining them independently.
-- When workflow behavior changes, update the common workflow first and then update adapter wrappers as needed.
+- 可复用的流程定义统一放在 `init-files/common/workflows/`。
+- `init-files/adapters/` 下的工具专属命令文件应调用、引用或概述这些 workflow，而不是各自重复定义。
+- workflow 行为变化时，先更新 common workflow，再按需更新 adapter wrapper。
 
-## Generated Project Boundaries
+## 生成项目边界
 
-- Do not copy maintenance-only repository files into generated projects unless a profile explicitly includes them.
-- Do not copy source conversation transcripts, local browser exports, or project-specific analysis notes into `init-files/`.
-- Do not hard-code business-specific assumptions into common templates.
+- 不要把仅用于维护本仓库的文件复制进生成项目，除非某个 profile 明确包含它们。
+- 不要把原始对话记录、本地浏览器导出或项目专属分析笔记放进 `init-files/`。
+- 不要在 common 模板中硬编码业务专属假设。
 
 ## Harness Workflow
 
-- Start by reading `PROJECT.md`, `DECISIONS.md`, `TASKS.jsonl`, and `SESSION_SUMMARY.md` in the target project when they exist.
-- Use `/office-hours` or `/discovery` to clarify new project context or vague requirements before formal specification.
-- Record durable project context in docs instead of relying on chat history.
-- Keep task state current in `TASKS.jsonl` as work progresses.
-- End each meaningful work session by updating `SESSION_SUMMARY.md` with what changed, what was verified, and what remains.
-- When a new operating rule becomes durable project knowledge, capture it in `AGENTS.md` or `RUNBOOK.md`.
+- 在目标项目中，若存在 `PROJECT.md`、`DECISIONS.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`，先读取它们。
+- 在正式写 spec 前，先用 `/office-hours` 或 `/discovery` 澄清新项目上下文或模糊需求。
+- 把可长期复用的项目上下文写入文档，而不是依赖聊天历史。
+- 工作推进时保持 `TASKS.jsonl` 的任务状态为最新。
+- 每次有意义的工作会话结束时，更新 `SESSION_SUMMARY.md`，记录改动、验证结果与剩余事项。
+- 当新的操作规则成为稳定项目知识时，写入 `AGENTS.md` 或 `RUNBOOK.md`。
 
-## Session Closeout Workflow
+## 会话收尾 Workflow
 
-- At the end of each meaningful work session, update `SESSION_SUMMARY.md`.
-- Reflect task state changes in `TASKS.jsonl` before ending the session.
-- Write durable design choices to `DECISIONS.md`.
-- Write reusable operational knowledge to `RUNBOOK.md`.
-- Only promote long-lived workflow constraints to `AGENTS.md`.
-- Route cross-project learning candidates into the experience candidate layer instead of editing bootstrap templates automatically.
+- 每次有意义的工作会话结束时，更新 `SESSION_SUMMARY.md`。
+- 会话结束前，把任务状态变更反映到 `TASKS.jsonl`。
+- 把长期有效的设计选择写入 `DECISIONS.md`。
+- 把可复用的运维知识写入 `RUNBOOK.md`。
+- 只有长期有效的 workflow 约束才提升到 `AGENTS.md`。
+- 跨项目经验候选应流入 experience candidate 层，而不是自动修改 bootstrap 模板。
 
-## Code Style
+## 代码风格
 
-- Use portable shell where practical. This repository targets `bash` for the export script.
-- Keep templates explicit and readable. Avoid clever generation logic when static files are enough.
-- Use ASCII unless an existing file already uses another character set for a clear reason.
+- 在可行时使用可移植 shell；本仓库的导出脚本以 `bash` 为目标。
+- 模板要保持显式、可读；如果静态文件足够，就不要引入花哨的生成逻辑。
+- 除非已有文件明确需要其他字符集，否则使用 ASCII。
 
 ## Guardrails
 
-- Do not store secrets, machine-local tokens, or environment-specific credentials in `init-files/`.
-- Do not make the bootstrap script destructive by default.
-- Do not add project-specific assumptions that would make the templates hard to reuse.
-- Do not treat chat context as the only source of truth for ongoing work.
+- 不要在 `init-files/` 中存放 secret、机器本地 token 或环境专属凭证。
+- 不要让 bootstrap 脚本默认带有破坏性行为。
+- 不要加入会降低模板复用性的项目专属假设。
+- 不要把聊天上下文当作持续工作的唯一事实源。
 
-## Common Commands
+## 常用命令
 
-- Preview repository state: `git status --short --branch`
-- Review templates: `ls init-files`
-- Preview export: `init-my-project /path/to/target opencode --dry-run --no-git-init`
-- Export default OpenCode templates: `init-my-project /path/to/target`
-- Export minimal templates: `init-my-project /path/to/target minimal`
-- Force overwrite during export: `init-my-project /path/to/target opencode --force`
+- 预览仓库状态：`git status --short --branch`
+- 查看模板：`ls init-files`
+- 本机复制安装：`./scripts/install-bundle.sh`
+- 构建分发包：`./scripts/package-bundle.sh`
+- 从 tarball 安装：`./dist/install-from-tarball.sh`
+- 预览导出：`init-my-project /path/to/target opencode --dry-run --no-git-init`
+- 导出默认 OpenCode 模板：`init-my-project /path/to/target`
+- 导出最小模板：`init-my-project /path/to/target minimal`
+- 导出时强制覆盖：`init-my-project /path/to/target opencode --force`
 
-## File Map
+## 文件地图
 
-- `init-files/common/AGENTS.md`: bootstrap agent operating rules for new projects.
-- `init-files/common/PROJECT.md`: project context template.
-- `init-files/common/DECISIONS.md`: design decision log template.
-- `init-files/common/TASKS.jsonl`: task state machine log template.
-- `init-files/common/SESSION_SUMMARY.md`: session handoff template.
-- `init-files/common/RUNBOOK.md`: deployment and recovery template.
-- `init-files/common/memory-bank/`: durable context, active state, lessons, and decision memory templates.
-- `init-files/common/workflows/`: reusable workflow source of truth.
-- `init-files/common/docs/workflow/`: workflow documentation exported to target projects.
-- `init-files/adapters/opencode/`: OpenCode command wrappers around common workflows.
-- `init-files/adapters/codex/`: Codex agent skills plus vendored Spec Kit scaffolding.
-- `init-files/manifests/`: script-friendly source-to-destination copy lists.
-- `init-files/profiles/`: human-friendly profile descriptors.
-- `init-files/experience/`: candidate layer for cross-project experience extraction.
-- `init-files/scripts/harvest-experience.py`: scheduled extraction framework for LM Studio.
-- `init-files/prompts/experience-harvest-system.md`: system prompt used by the extraction script.
-- `init-my-project`: exports a selected bootstrap profile into a target directory and is installed as a shell command via `~/.local/bin/init-my-project`.
+- `init-files/common/AGENTS.md`：新项目的 bootstrap agent 运行规则。
+- `init-files/common/PROJECT.md`：项目上下文模板。
+- `init-files/common/DECISIONS.md`：设计决策记录模板。
+- `init-files/common/TASKS.jsonl`：任务状态机日志模板。
+- `init-files/common/SESSION_SUMMARY.md`：会话交接模板。
+- `init-files/common/RUNBOOK.md`：部署与恢复模板。
+- `init-files/common/memory-bank/`：长期上下文、当前状态、经验与决策 memory 模板。
+- `init-files/common/workflows/`：可复用 workflow 的事实源。
+- `init-files/common/docs/workflow/`：会导出到目标项目的 workflow 文档。
+- `init-files/adapters/opencode/`：围绕共享 workflow 的 OpenCode 命令适配层。
+- `init-files/adapters/codex/`：Codex agent skills 与 vendored Spec Kit 脚手架。
+- `init-files/manifests/`：适合脚本处理的源到目标复制清单。
+- `init-files/profiles/`：面向人的 profile 描述文件。
+- `init-files/experience/`：跨项目经验提炼候选层。
+- `init-files/scripts/harvest-experience.py`：供 LM Studio 使用的定时经验提取框架。
+- `init-files/prompts/experience-harvest-system.md`：经验提取脚本使用的 system prompt。
+- `init-my-project`：把选定 bootstrap profile 导出到目标目录；支持使用已安装 bundle 或远程模板仓库作为来源。
+- `scripts/install-bundle.sh`：把当前仓库复制安装到系统 prefix，而不是软链接到当前工作目录。
+- `scripts/package-bundle.sh`：生成可分发到其他服务器的 bundle tar.gz。
+- `scripts/install-from-tarball.sh`：从 bundle tar.gz 安装到系统 prefix；若与 tarball 同目录，可直接用默认文件名安装。

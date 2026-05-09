@@ -1,16 +1,16 @@
 ---
-description: Clarify a vague requirement before writing a spec
+description: 在写 spec 前澄清模糊需求
 agent: plan
 ---
 
-Follow `workflows/discovery.md`.
+遵循 `workflows/discovery.md`。
 
-Use the project source-of-truth files described in `AGENTS.md`.
+使用 `AGENTS.md` 中定义的项目事实源文件。
 
-Before asking questions, read `PROJECT.md`, `DECISIONS.md`, `TASKS.jsonl`, and `SESSION_SUMMARY.md` when they exist. Use this command to clarify project context, users, workflows, technical constraints, guardrails, milestones, and acceptance criteria. Do not modify files unless the user explicitly asks you to save the discovery results.
+提问前，如文件存在，先读取 `PROJECT.md`、`DECISIONS.md`、`TASKS.jsonl` 和 `SESSION_SUMMARY.md`。用此命令澄清项目上下文、用户、workflows、技术约束、guardrails、里程碑和 acceptance criteria。除非用户明确要求保存 discovery 结果，否则不要修改文件。
 
-Output a `Requirement Discovery Draft` using the sections in `workflows/discovery.md`. End with whether the requirement is ready for `/spec-prep`.
+按 `workflows/discovery.md` 中的章节输出 `Requirement Discovery Draft`，并在结尾说明该需求是否已可进入 `/spec-prep`。
 
-User request:
+用户请求：
 
 $ARGUMENTS

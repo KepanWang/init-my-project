@@ -1,150 +1,84 @@
 ---
-description: Create or update the project constitution from interactive or provided principle inputs, ensuring all dependent templates stay in sync.
+description: 根据交互式输入或已提供的原则输入创建或更新项目 constitution，并确保所有依赖模板保持同步。
 handoffs: 
-  - label: Build Specification
+  - label: 构建规格说明
     agent: speckit.specify
-    prompt: Implement the feature specification based on the updated constitution. I want to build...
+    prompt: 基于更新后的 constitution 实现功能规格。我想构建...
 ---
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 执行纲要
 
-**Check for extension hooks (before constitution update)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_constitution` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
+你正在更新位于 `.specify/memory/constitution.md` 的项目 constitution。该文件是一个 TEMPLATE，其中包含用方括号表示的占位 token（例如 `[PROJECT_NAME]`、`[PRINCIPLE_1_NAME]`）。你的任务是：(a) 收集或推导具体值，(b) 精确填充模板，(c) 将任何修订同步传播到相关依赖产物中。
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+**注意**：如果 `.specify/memory/constitution.md` 还不存在，它本应在项目初始化时由 `.specify/templates/constitution-template.md` 生成。如果缺失，请先复制模板。
 
-    Prompt: {prompt}
-    To execute: `/{command}`
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
+按以下流程执行：
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+1. 读取现有的 `.specify/memory/constitution.md`。
+   - 识别所有形如 `[ALL_CAPS_IDENTIFIER]` 的占位 token。
+   **重要**：用户要求的原则数量可能少于或多于模板中的默认数量。如果用户明确指定了数量，就必须尊重该要求，并在遵循整体模板结构的前提下相应更新文档。
 
-    Wait for the result of the hook command before proceeding to the Outline.
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+2. 为占位符收集/推导具体值：
+   - 如果用户输入（对话）中已给出某个值，直接使用。
+   - 否则，从仓库现有上下文中推断（README、docs、之前嵌入的 constitution 版本等）。
+   - 对于治理日期：`RATIFICATION_DATE` 表示最初采纳日期（如果未知则询问或标记 TODO），`LAST_AMENDED_DATE` 表示本次若有修改则写今天，否则保留原值。
+   - `CONSTITUTION_VERSION` 必须按 semantic versioning 规则递增：
+     - MAJOR：不向后兼容的治理/原则删除或重定义
+     - MINOR：新增原则/章节，或对现有指引做了实质性扩展
+     - PATCH：澄清、措辞修正、错别字修复、非语义层面的微调
+   - 如果版本提升类型不明确，先给出理由，再最终定版。
 
-## Outline
+3. 起草更新后的 constitution 内容：
+   - 用具体文本替换所有占位符（除非项目明确决定暂不定义某些模板槽位，否则不应残留方括号 token；若有保留，必须明确说明理由）。
+   - 保持标题层级不变；注释在完成替换后可删除，除非它仍然提供必要的澄清说明。
+   - 确保每个 Principle 章节都包含：简洁的名称行、概括不可协商规则的段落（或 bullet 列表），以及在不明显时补充清晰的 rationale。
+   - 确保 Governance 章节列出修订流程、版本策略和合规审查预期。
 
-You are updating the project constitution at `.specify/memory/constitution.md`. This file is a TEMPLATE containing placeholder tokens in square brackets (e.g. `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Your job is to (a) collect/derive concrete values, (b) fill the template precisely, and (c) propagate any amendments across dependent artifacts.
+4. 一致性传播检查清单（将原有 checklist 转为实际校验动作）：
+   - 读取 `.specify/templates/plan-template.md`，确保其中的 `Constitution Check` 或相关规则与更新后的原则一致。
+   - 读取 `.specify/templates/spec-template.md`，检查 scope/requirements 是否对齐；如果 constitution 新增/删除了强制章节或约束，则同步更新。
+   - 读取 `.specify/templates/tasks-template.md`，确保任务分类能反映新增或移除的、由原则驱动的任务类型（例如 observability、versioning、testing discipline）。
+   - 读取 `.specify/templates/commands/*.md` 中的每个命令文件（包括当前文件），确认在需要通用指引的地方，不再残留过时引用（例如只适用于某个 agent 的名称，如 CLAUDE）。
+   - 读取任何运行时指引文档（例如 `README.md`、`docs/quickstart.md`，或存在的话 agent-specific guidance 文件），更新其中与已修改原则相关的引用。
 
-**Note**: If `.specify/memory/constitution.md` does not exist yet, it should have been initialized from `.specify/templates/constitution-template.md` during project setup. If it's missing, copy the template first.
-
-Follow this execution flow:
-
-1. Load the existing constitution at `.specify/memory/constitution.md`.
-   - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
-   **IMPORTANT**: The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
-
-2. Collect/derive values for placeholders:
-   - If user input (conversation) supplies a value, use it.
-   - Otherwise infer from existing repo context (README, docs, prior constitution versions if embedded).
-   - For governance dates: `RATIFICATION_DATE` is the original adoption date (if unknown ask or mark TODO), `LAST_AMENDED_DATE` is today if changes are made, otherwise keep previous.
-   - `CONSTITUTION_VERSION` must increment according to semantic versioning rules:
-     - MAJOR: Backward incompatible governance/principle removals or redefinitions.
-     - MINOR: New principle/section added or materially expanded guidance.
-     - PATCH: Clarifications, wording, typo fixes, non-semantic refinements.
-   - If version bump type ambiguous, propose reasoning before finalizing.
-
-3. Draft the updated constitution content:
-   - Replace every placeholder with concrete text (no bracketed tokens left except intentionally retained template slots that the project has chosen not to define yet—explicitly justify any left).
-   - Preserve heading hierarchy and comments can be removed once replaced unless they still add clarifying guidance.
-   - Ensure each Principle section: succinct name line, paragraph (or bullet list) capturing non‑negotiable rules, explicit rationale if not obvious.
-   - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
-
-4. Consistency propagation checklist (convert prior checklist into active validations):
-   - Read `.specify/templates/plan-template.md` and ensure any "Constitution Check" or rules align with updated principles.
-   - Read `.specify/templates/spec-template.md` for scope/requirements alignment—update if constitution adds/removes mandatory sections or constraints.
-   - Read `.specify/templates/tasks-template.md` and ensure task categorization reflects new or removed principle-driven task types (e.g., observability, versioning, testing discipline).
-   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.
-   - Read any runtime guidance docs (e.g., `README.md`, `docs/quickstart.md`, or agent-specific guidance files if present). Update references to principles changed.
-
-5. Produce a Sync Impact Report (prepend as an HTML comment at top of the constitution file after update):
-   - Version change: old → new
-   - List of modified principles (old title → new title if renamed)
+5. 生成 Sync Impact Report（在更新后，以 HTML 注释形式前置到 constitution 文件顶部）：
+   - Version change：old → new
+   - 修改过的 principles 列表（如果重命名，则写 old title → new title）
    - Added sections
    - Removed sections
-   - Templates requiring updates (✅ updated / ⚠ pending) with file paths
-   - Follow-up TODOs if any placeholders intentionally deferred.
+   - 需要更新的 templates（✅ updated / ⚠ pending），并附文件路径
+   - 如果有故意延后的占位符，列出对应的 follow-up TODOs
 
-6. Validation before final output:
+6. 最终输出前校验：
    - No remaining unexplained bracket tokens.
    - Version line matches report.
    - Dates ISO format YYYY-MM-DD.
    - Principles are declarative, testable, and free of vague language ("should" → replace with MUST/SHOULD rationale where appropriate).
 
-7. Write the completed constitution back to `.specify/memory/constitution.md` (overwrite).
+7. 将完成后的 constitution 回写到 `.specify/memory/constitution.md`（覆盖写入）。
 
-8. Output a final summary to the user with:
+8. 向用户输出最终摘要，内容包括：
    - New version and bump rationale.
    - Any files flagged for manual follow-up.
    - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
 
-Formatting & Style Requirements:
+格式与风格要求：
 
 - Use Markdown headings exactly as in the template (do not demote/promote levels).
 - Wrap long rationale lines to keep readability (<100 chars ideally) but do not hard enforce with awkward breaks.
 - Keep a single blank line between sections.
 - Avoid trailing whitespace.
 
-If the user supplies partial updates (e.g., only one principle revision), still perform validation and version decision steps.
+如果用户只提供了部分更新（例如只修改一个原则），仍然要执行校验和版本判定步骤。
 
-If critical info missing (e.g., ratification date truly unknown), insert `TODO(<FIELD_NAME>): explanation` and include in the Sync Impact Report under deferred items.
+如果缺少关键信息（例如 ratification date 确实未知），插入 `TODO(<FIELD_NAME>): explanation`，并在 Sync Impact Report 的 deferred items 中列出。
 
-Do not create a new template; always operate on the existing `.specify/memory/constitution.md` file.
-
-## Post-Execution Checks
-
-**Check for extension hooks (after constitution update)**:
-Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_constitution` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
-
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
-
-    Prompt: {prompt}
-    To execute: `/{command}`
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
-
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+不要新建模板；始终基于已有的 `.specify/memory/constitution.md` 文件进行操作。

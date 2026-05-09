@@ -1,6 +1,6 @@
 {
   "name": "minimal",
-  "description": "Core project memory and operating rules only.",
+  "description": "仅包含项目核心 memory 与操作规则。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -10,8 +10,8 @@
     {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"}
   ],
   "next_steps": [
-    "Review AGENTS.md and PROJECT.md.",
-    "Use /discovery to clarify project context and first requirements.",
-    "Replace placeholder commands with real project commands."
+    "先阅读 AGENTS.md 和 PROJECT.md。",
+    "使用 /discovery 澄清项目上下文和第一批需求。",
+    "把占位命令替换为真实项目命令。"
   ]
 }

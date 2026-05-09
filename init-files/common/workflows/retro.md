@@ -2,22 +2,22 @@
 
 feature 或里程碑完成后复盘。
 
-## Output
+## 输出
 
 ```md
 # Retrospective: <feature>
 
-## What Went Well
+## 做得好的地方
 
-## What Went Wrong
+## 出问题的地方
 
-## Surprises
+## 意外情况
 
-## Process Improvements
+## 流程改进
 
-## Technical Lessons
+## 技术经验
 
-## Follow-Up Tasks
+## 后续任务
 
-## Promotion Candidates
+## 可提升候选
 ```

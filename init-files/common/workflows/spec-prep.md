@@ -2,31 +2,31 @@
 
 把已确认的 discovery 内容整理成给 `/speckit.specify` 的干净 prompt。
 
-## Steps
+## 步骤
 
-- 删除头脑风暴、重复讨论、未选方案。
-- 保留最终决策、约束、assumptions、open questions。
+- 删除头脑风暴、重复讨论和未选方案。
+- 保留最终决策、约束、assumptions 和 open questions。
 - 让 acceptance criteria 可验证。
 - 输出 `Spec Prompt`。
 
-## Output
+## 输出
 
 ```md
 # Spec Prompt
 
-## Feature Name
+## 功能名
 
-## Background
+## 背景
 
-## Users
+## 用户
 
-## Requirements
+## 需求
 
-## Business Rules
+## 业务规则
 
-## Acceptance Criteria
+## 验收标准
 
-## Out Of Scope
+## 范围外
 
-## Open Questions
+## 未决问题
 ```

@@ -1,27 +1,27 @@
 # Product Context
 
-Product and user context that should survive across sessions.
+应跨会话保留的产品与用户上下文。
 
-## User Types
+## 用户类型
 
-- To be filled from `/office-hours`, `/discovery`, user research, or accepted specs.
+- 由 `/office-hours`、`/discovery`、用户研究或已接受 spec 填写。
 
-## User Goals
+## 用户目标
 
-- To be filled once target users and outcomes are confirmed.
+- 在目标用户和结果确认后填写。
 
-## Primary Workflows
+## 主要工作流
 
-- To be filled with the workflows or jobs the product supports.
+- 填写产品支持的 workflows 或 jobs。
 
-## Domain Terms
+## 领域术语
 
-- To be filled with terms the team and users rely on.
+- 填写团队和用户依赖的术语。
 
-## Business Rules
+## 业务规则
 
-- To be filled with durable rules that affect requirements or behavior.
+- 填写会影响需求或行为的长期规则。
 
-## Metrics And Definitions
+## 指标与定义
 
-- To be filled with important metrics, formulas, and data definitions.
+- 填写重要指标、公式和数据定义。

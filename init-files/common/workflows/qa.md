@@ -2,25 +2,25 @@
 
 验收测试和发布就绪检查。
 
-## Check
+## 检查项
 
 - acceptance criteria、用户场景、edge cases、regression。
 - 已记录命令、未覆盖区域。
 
-## Output
+## 输出
 
 ```md
-# QA Report
+# QA 报告
 
-## Scope
+## 范围
 
-## Acceptance Criteria Results
+## 验收标准结果
 
-## Test Results
+## 测试结果
 
-## Issues Found
+## 发现的问题
 
-## Not Tested
+## 未测试项
 
-## Release Readiness
+## 发布就绪情况
 ```

@@ -1,67 +1,67 @@
 ---
-description: "Create a feature branch with sequential or timestamp numbering"
+description: "按顺序号或时间戳规则创建 feature 分支"
 ---
 
-# Create Feature Branch
+# 创建 Feature 分支
 
-Create and switch to a new git feature branch for the given specification. This command handles **branch creation only** — the spec directory and files are created by the core `/speckit.specify` workflow.
+为给定规格创建并切换到新的 git feature 分支。该命令**只负责分支创建**，spec 目录和文件由核心 `/speckit.specify` workflow 创建。
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Environment Variable Override
+## 环境变量覆盖
 
-If the user explicitly provided `GIT_BRANCH_NAME` (e.g., via environment variable, argument, or in their request), pass it through to the script by setting the `GIT_BRANCH_NAME` environment variable before invoking the script. When `GIT_BRANCH_NAME` is set:
-- The script uses the exact value as the branch name, bypassing all prefix/suffix generation
-- `--short-name`, `--number`, and `--timestamp` flags are ignored
-- `FEATURE_NUM` is extracted from the name if it starts with a numeric prefix, otherwise set to the full branch name
+如果用户显式提供了 `GIT_BRANCH_NAME`（例如通过环境变量、参数或请求文本），则在调用脚本前设置 `GIT_BRANCH_NAME` 并透传给脚本。设置后：
+- 脚本直接使用该值作为分支名，跳过所有前缀/后缀生成
+- 忽略 `--short-name`、`--number` 和 `--timestamp`
+- 若分支名以数字前缀开头，则从中提取 `FEATURE_NUM`；否则将完整分支名作为 `FEATURE_NUM`
 
-## Prerequisites
+## 前置条件
 
-- Verify Git is available by running `git rev-parse --is-inside-work-tree 2>/dev/null`
-- If Git is not available, warn the user and skip branch creation
+- 运行 `git rev-parse --is-inside-work-tree 2>/dev/null` 检查 Git 是否可用
+- 如果 Git 不可用，警告用户并跳过分支创建
 
-## Branch Numbering Mode
+## 分支编号模式
 
-Determine the branch numbering strategy by checking configuration in this order:
+按以下顺序检查配置，确定分支编号策略：
 
-1. Check `.specify/extensions/git/git-config.yml` for `branch_numbering` value
-2. Check `.specify/init-options.json` for `branch_numbering` value (backward compatibility)
-3. Default to `sequential` if neither exists
+1. 检查 `.specify/extensions/git/git-config.yml` 中的 `branch_numbering`
+2. 检查 `.specify/init-options.json` 中的 `branch_numbering`（兼容旧配置）
+3. 如果都不存在，则默认使用 `sequential`
 
-## Execution
+## 执行
 
-Generate a concise short name (2-4 words) for the branch:
-- Analyze the feature description and extract the most meaningful keywords
-- Use action-noun format when possible (e.g., "add-user-auth", "fix-payment-bug")
-- Preserve technical terms and acronyms (OAuth2, API, JWT, etc.)
+为分支生成一个简洁短名（2-4 个词）：
+- 分析功能描述并提取最关键的关键词
+- 尽量使用“动作-名词”格式（例如 `add-user-auth`、`fix-payment-bug`）
+- 保留技术术语和缩写（OAuth2、API、JWT 等）
 
-Run the appropriate script based on your platform:
+根据你的平台运行对应脚本：
 
 - **Bash**: `.specify/extensions/git/scripts/bash/create-new-feature.sh --json --short-name "<short-name>" "<feature description>"`
 - **Bash (timestamp)**: `.specify/extensions/git/scripts/bash/create-new-feature.sh --json --timestamp --short-name "<short-name>" "<feature description>"`
 - **PowerShell**: `.specify/extensions/git/scripts/powershell/create-new-feature.ps1 -Json -ShortName "<short-name>" "<feature description>"`
 - **PowerShell (timestamp)**: `.specify/extensions/git/scripts/powershell/create-new-feature.ps1 -Json -Timestamp -ShortName "<short-name>" "<feature description>"`
 
-**IMPORTANT**:
-- Do NOT pass `--number` — the script determines the correct next number automatically
-- Always include the JSON flag (`--json` for Bash, `-Json` for PowerShell) so the output can be parsed reliably
-- You must only ever run this script once per feature
-- The JSON output will contain `BRANCH_NAME` and `FEATURE_NUM`
+**IMPORTANT**：
+- 不要传 `--number`，脚本会自动决定正确的下一个编号
+- 始终包含 JSON 参数（Bash 用 `--json`，PowerShell 用 `-Json`），以便可靠解析输出
+- 每个 feature 只能运行一次该脚本
+- JSON 输出会包含 `BRANCH_NAME` 和 `FEATURE_NUM`
 
-## Graceful Degradation
+## 优雅降级
 
-If Git is not installed or the current directory is not a Git repository:
-- Branch creation is skipped with a warning: `[specify] Warning: Git repository not detected; skipped branch creation`
-- The script still outputs `BRANCH_NAME` and `FEATURE_NUM` so the caller can reference them
+如果 Git 未安装或当前目录不是 Git 仓库：
+- 跳过分支创建，并输出警告：`[specify] Warning: Git repository not detected; skipped branch creation`
+- 脚本仍会输出 `BRANCH_NAME` 和 `FEATURE_NUM`，供调用方引用
 
-## Output
+## 输出
 
-The script outputs JSON with:
-- `BRANCH_NAME`: The branch name (e.g., `003-user-auth` or `20260319-143022-user-auth`)
-- `FEATURE_NUM`: The numeric or timestamp prefix used
+脚本会输出 JSON，包含：
+- `BRANCH_NAME`：分支名（例如 `003-user-auth` 或 `20260319-143022-user-auth`）
+- `FEATURE_NUM`：使用的数字或时间戳前缀

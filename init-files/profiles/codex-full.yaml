@@ -1,4 +1,4 @@
 type: codex-full
-description: Codex profile plus preview deployment placeholder.
+description: Codex profile，加上预览部署占位内容。
 manifest: manifests/codex-full.json
 full: true

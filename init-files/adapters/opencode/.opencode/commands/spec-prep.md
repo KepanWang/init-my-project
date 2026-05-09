@@ -1,16 +1,16 @@
 ---
-description: Convert discovery output into a clean spec prompt
+description: 把 discovery 输出整理成干净的 spec prompt
 agent: plan
 ---
 
-Follow `workflows/spec-prep.md`.
+遵循 `workflows/spec-prep.md`。
 
-Use final decisions only. Keep open questions explicit.
+只使用最终决策，明确保留 open questions。
 
-Read the latest discovery draft or user-provided requirement. Remove brainstorming, repeated discussion, and unresolved alternatives. Preserve confirmed decisions, requirements, business rules, non-goals, acceptance criteria, and open questions.
+读取最新 discovery draft 或用户提供的需求。删除 brainstorming、重复讨论和未解决备选方案。保留已确认的决策、requirements、business rules、non-goals、acceptance criteria 和 open questions。
 
-Output a `Spec Prompt` suitable for `/speckit.specify` or an equivalent specification process.
+输出适用于 `/speckit.specify` 或等效 specification 流程的 `Spec Prompt`。
 
-User request:
+用户请求：
 
 $ARGUMENTS

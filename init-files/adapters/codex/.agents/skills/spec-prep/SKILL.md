@@ -1,6 +1,6 @@
 ---
 name: "spec-prep"
-description: "Convert discovery output into a clean prompt for Spec Kit or an equivalent specification process."
+description: "把 discovery 输出整理成适用于 Spec Kit 或等效 specification 流程的干净 prompt。"
 compatibility: "Project workflow skill"
 metadata:
   author: "init-my-project"
@@ -9,10 +9,10 @@ metadata:
 
 # Spec Prep
 
-Use this skill to convert discovery output into a clean prompt for Spec Kit or the project's chosen specification process.
+使用此 skill，把 discovery 输出整理成适用于 Spec Kit 或项目所选 specification 流程的干净 prompt。
 
-Follow `workflows/spec-prep.md`. Keep final decisions only and preserve open questions.
+遵循 `workflows/spec-prep.md`。只保留最终决策，并明确保留 open questions。
 
-Remove brainstorming, repeated discussion, and unresolved alternatives. Preserve confirmed decisions, requirements, business rules, non-goals, acceptance criteria, and open questions.
+删除 brainstorming、重复讨论和未解决的备选方案。保留已确认的 decisions、requirements、business rules、non-goals、acceptance criteria 和 open questions。
 
-Output a `Spec Prompt` suitable for `/speckit.specify` or an equivalent specification process.
+输出适用于 `/speckit.specify` 或等效 specification 流程的 `Spec Prompt`。

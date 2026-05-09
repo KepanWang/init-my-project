@@ -1,10 +1,10 @@
 # Lessons Learned
 
-Record cross-feature lessons here. Do not promote every lesson into `AGENTS.md`.
+在此记录跨 feature 的经验。不要把每条经验都提升到 `AGENTS.md`。
 
-## Entry Template
+## 条目模板
 
-### YYYY-MM-DD: Lesson title
+### YYYY-MM-DD: 经验标题
 
 - Context:
 - Problem:

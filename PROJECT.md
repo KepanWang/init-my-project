@@ -1,73 +1,81 @@
 # PROJECT.md
 
-## Initialization Status
+## 初始化状态
 
-- Status: complete
-- Last updated: 2026-04-29
-- Initialized by: OpenCode
+- 状态: complete
+- 最后更新: 2026-05-09
+- 初始化者: OpenCode
 
-## Project Summary
+## 项目摘要
 
-- Name: init-my-project
-- Purpose: Maintain reusable bootstrap files and an export script for initializing AI-assisted development projects.
-- Primary users: Developers using OpenCode, Codex, or related AI coding tools who want exported scaffolding without rerunning `specify init`.
-- Main outcomes: Generate safe, profile-specific project foundation files without overwriting user work by default.
+- 名称: init-my-project
+- 目的: 维护可复用 bootstrap 文件和导出脚本，用于初始化 AI 协作开发项目。
+- 主要用户: 使用 OpenCode、Codex 或相关 AI 编程工具，并希望直接导出 scaffold 而不重复运行 `specify init` 的开发者。
+- 主要产出: 按 profile 生成安全的项目基础文件，默认不覆盖用户已有工作。
 
-## Scope
+## 范围
 
-### In Scope
+### 范围内
 
-- Reusable project memory templates.
-- Cross-agent workflow definitions.
-- Thin tool-specific adapters.
-- Profile and manifest based exports.
-- Safe dry-run and non-destructive export behavior.
+- 可复用的项目 memory 模板。
+- 跨 agent 的 workflow 定义。
+- 轻量工具适配层。
+- 基于 profile 和 manifest 的导出。
+- 安全的 dry-run 与非破坏性导出行为。
 
-### Out Of Scope
+### 范围外
 
-- Generated feature specs in initial exports.
-- Project-specific business assumptions in common templates.
-- Automatic installation of external tools.
-- Production deployment automation.
+- 初始导出中的 feature spec。
+- common 模板中的项目专属业务假设。
+- 外部工具自动安装。
+- production 部署自动化。
 
-## Tech Stack
+## 技术栈
 
-- Language/runtime: bash shell script plus static Markdown, JSON, and YAML templates.
-- Frameworks: none.
-- Database/storage: none.
-- Package manager: none.
-- External services: none required.
+- 语言/运行时: bash shell script，加静态 Markdown、JSON、YAML 模板。
+- Frameworks: 无。
+- Database/storage: 无。
+- Package manager: 无。
+- External services: 无需依赖。
 
-## Repository Structure
+## 仓库结构
 
-- `init-files/common/`: reusable project rules, memory templates, workflows, docs, and scripts.
-- `init-files/common/docs/workflow/constitution-seed.md`: default input for `/speckit.constitution` in generated projects.
-- `init-files/adapters/`: tool-specific wrappers plus vendored tool scaffolding.
-- `init-files/manifests/`: script-friendly copy manifests.
-- `init-files/profiles/`: human-readable profile descriptors.
-- `init-my-project`: profile-aware export command.
+- `init-files/common/`: 可复用项目规则、memory 模板、workflows、文档与脚本。
+- `init-files/common/docs/workflow/constitution-seed.md`: 生成项目中 `/speckit.constitution` 的默认输入。
+- `init-files/adapters/`: 工具专属 wrapper 与 vendored scaffold。
+- `init-files/manifests/`: 便于脚本处理的复制清单。
+- `init-files/profiles/`: 面向人的 profile 描述文件。
+- `README.md`: 面向使用者的仓库入口说明，包含仓库导出、bundle 安装与 tarball 安装方式。
+- `init-my-project`: 感知 profile 的导出命令。
+- `scripts/install-bundle.sh`: 把命令和模板复制安装到系统 prefix。
+- `scripts/package-bundle.sh`: 生成可分发 bundle 包。
+- `scripts/install-from-tarball.sh`: 从已打包的 tar.gz 解压并安装到系统 prefix。
 
-## Common Commands
+## 常用命令
 
-- Install: none.
-- Run locally: `init-my-project --help`
-- Test: `bash -n init-my-project && init-my-project /tmp/init-my-project-test opencode --local-source /Users/wonka/Documents/AI\ Workspace/Anima/init-my-project --dry-run --no-git-init`
-- Lint: none configured.
-- Format: none configured.
-- Build: none.
-- Validate all: `bash -n init-my-project && init-my-project /tmp/init-my-project-test opencode --local-source /Users/wonka/Documents/AI\ Workspace/Anima/init-my-project --dry-run --no-git-init`
+- Install: `./scripts/install-bundle.sh`
+- Tarball install: `./dist/install-from-tarball.sh`
+- Run locally: `./init-my-project --help`
+- Test: `bash -n init-my-project && ./init-my-project /tmp/init-my-project-test opencode --local-source . --dry-run --no-git-init`
+- Lint: 未配置。
+- Format: 未配置。
+- Build: `./scripts/package-bundle.sh`
+- Validate all: `bash -n init-my-project && ./scripts/package-bundle.sh && ./dist/install-from-tarball.sh --prefix /tmp/init-my-project-prefix && /tmp/init-my-project-prefix/bin/init-my-project /tmp/init-my-project-test opencode --no-git-init`
 
-## Constraints
+## 约束
 
-- Preserve target project files unless `--force` is explicitly supplied.
-- `init-my-project` requires a target path as the first positional argument; use `.` for the current directory.
-- The second positional argument is the profile and defaults to `opencode`.
-- Git initialization runs by default; Spec Kit scaffolding is exported from vendored profile templates.
-- Keep common workflows tool-neutral.
-- Do not include generated feature state in initial exports.
-- Default template source is the internal Git repository `ssh://wonka@mac-hulk:222/wonka/init-my-project.git` on `main`.
-- Use ASCII in templates unless a file already has a clear reason not to.
+- 除非显式传入 `--force`，否则保留目标项目文件。
+- `init-my-project` 要求第一个位置参数为目标路径；当前目录使用 `.`。
+- 第二个位置参数为 profile，默认 `opencode`。
+- 默认执行 Git 初始化；Spec Kit scaffold 从 vendored profile 模板直接导出。
+- 复制安装后的系统命令应优先使用随 bundle 一起部署的 `init-files/`，而不是依赖当前仓库路径。
+- tarball 分发场景下，应同时提供 bundle 包和与之同目录的 `install-from-tarball.sh`，以支持目标机单命令安装。
+- common workflows 保持工具中立。
+- 初始导出不包含生成后的 feature 状态。
+- 默认模板源为内部 Git 仓库 `ssh://wonka@mac-hulk:222/wonka/init-my-project.git` 的 `main` 分支。
+- 除非文件已有明确理由，否则模板使用 ASCII。
 
-## Open Questions
+## 未决问题
 
-- Whether to add a future `multi` profile for users who explicitly want multiple tool adapters in one export.
+- 是否为明确需要一次导出多个工具适配层的用户增加未来 `multi` profile。
+- 导出模板中的用户可读文本尚未完全中文化，尤其是 vendored `.specify` 与 adapter 命令/skill 文件仍有较多英文残留。

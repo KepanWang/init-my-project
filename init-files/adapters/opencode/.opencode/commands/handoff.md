@@ -1,16 +1,16 @@
 ---
-description: Create or update a feature handoff
+description: 创建或更新 feature handoff
 agent: build
 ---
 
-Follow `workflows/handoff.md`.
+遵循 `workflows/handoff.md`。
 
-Write or update `specs/<feature>/handoff.md` when a feature context exists.
+存在 feature 上下文时，写入或更新 `specs/<feature>/handoff.md`。
 
-Capture current objective, source-of-truth files, completed work, in-progress work, validation results, known issues, failed attempts, decisions, user instructions, next recommended step, stop conditions, and a suggested new-session prompt.
+记录当前目标、事实源文件、已完成工作、进行中工作、验证结果、已知问题、失败尝试、决策、用户指令、建议下一步、停止条件以及建议的新 session prompt。
 
-If no feature context exists, update `SESSION_SUMMARY.md` instead and explain why a feature handoff was not created.
+如果不存在 feature 上下文，则改为更新 `SESSION_SUMMARY.md`，并说明为何未创建 feature handoff。
 
-User request:
+用户请求：
 
 $ARGUMENTS

@@ -2,25 +2,25 @@
 
 把 `spec.md` 整理成给 `/speckit.plan` 的技术计划输入。
 
-## Steps
+## 步骤
 
 - 读取当前 feature 的 `spec.md`，必要时补读 `PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、相关代码结构和已有约束。
 - 提炼需求摘要、技术约束、架构方向、数据模型、接口、安全、验证策略、non-goals、风险与 open questions。
 - 不直接写实现代码；只为 `/speckit.plan` 准备更好的计划输入。
 - 输出 `Plan Prep Draft` 和建议的 `/speckit.plan` prompt。
 
-## Output
+## 输出
 
 ```md
 # Plan Prep Draft
 
-## 1. Feature
+## 1. 功能
 
 当前 feature：
 
 `specs/<feature>`
 
-## 2. Requirement Summary
+## 2. 需求摘要
 
 基于 `spec.md`，本功能需要实现：
 
@@ -78,13 +78,13 @@
 
 - ...
 
-## 10. Risks and Open Questions
+## 10. 风险与未决问题
 
 进入 `/speckit.plan` 前还需要确认：
 
 - ...
 
-## 11. Suggested `/speckit.plan` Prompt
+## 11. 建议的 `/speckit.plan` Prompt
 
 /speckit.plan
 

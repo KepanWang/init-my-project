@@ -1,16 +1,16 @@
 ---
-description: Run the autonomous implementation loop
+description: 运行自主实现循环
 agent: build
 ---
 
-Follow `workflows/autopilot.md`.
+遵循 `workflows/autopilot.md`。
 
-Use the project source-of-truth files described in `AGENTS.md`.
+使用 `AGENTS.md` 中定义的项目事实源文件。
 
-Read relevant spec, plan, tasks, progress, handoff, and project memory files before implementation. Execute the next small task, validate it, fix failures when feasible, and update task/progress/handoff context. Stop on the risk conditions listed in `workflows/autopilot.md`.
+实现前读取相关 spec、plan、tasks、progress、handoff 和项目 memory 文件。执行下一个最小任务，验证结果，可修复时修复失败，并更新 task/progress/handoff 上下文。遇到 `workflows/autopilot.md` 列出的风险条件时停止。
 
-Output what changed, what was verified, what remains, and any blockers.
+输出已变更内容、已验证内容、剩余事项和 blockers。
 
-User request:
+用户请求：
 
 $ARGUMENTS

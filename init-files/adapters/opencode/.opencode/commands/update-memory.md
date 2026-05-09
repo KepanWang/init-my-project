@@ -1,16 +1,16 @@
 ---
-description: Update project memory from lessons and retrospectives
+description: 根据经验和复盘更新项目 memory
 agent: build
 ---
 
-Follow `workflows/update-memory.md`.
+遵循 `workflows/update-memory.md`。
 
-Ask before modifying high-priority rule files such as `AGENTS.md`.
+修改 `AGENTS.md` 这类高优先级规则文件前先询问。
 
-Inspect session summaries, retrospectives, lessons, decisions, and runbook candidates. Classify each update as feature-only, cross-feature lesson, durable decision, operational procedure, or long-lived collaboration rule.
+检查 session summaries、retrospectives、lessons、decisions 和 runbook 候选内容。将每项更新分类为 feature-only、cross-feature lesson、durable decision、operational procedure 或 long-lived collaboration rule。
 
-Update the appropriate files only when justified. Avoid bloating `AGENTS.md` with one-off fixes.
+只有在确有依据时才更新对应文件。避免把一次性修复塞进 `AGENTS.md`。
 
-User request:
+用户请求：
 
 $ARGUMENTS

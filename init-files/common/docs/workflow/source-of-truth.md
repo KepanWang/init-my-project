@@ -1,4 +1,4 @@
-# Source Of Truth
+# 事实源
 
 冲突时按以下优先级：
 
@@ -15,7 +15,7 @@
 
 此优先级只用于冲突裁决，不代表每次全量读取；按当前任务渐进读取。
 
-Discovery drafts 不是最终需求；只有被用户接受或转成 spec 后才生效。
+discovery draft 不是最终需求；只有被用户接受或转成 spec 后才生效。
 
 `docs/workflow/constitution-seed.md` 是 `/speckit.constitution` 默认输入；生成后的 `.specify/` 由 Spec Kit 维护。
 

@@ -1,6 +1,6 @@
 {
   "name": "common",
-  "description": "Core files plus reusable workflows, memory bank, docs, and validation scripts.",
+  "description": "核心文件，加上可复用 workflows、memory bank、文档和校验脚本。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -15,8 +15,8 @@
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"}
   ],
   "next_steps": [
-    "Review AGENTS.md and PROJECT.md.",
-    "Use workflows/discovery.md to clarify project context and first requirements.",
-    "Use workflows/spec-prep.md before formal specification."
+    "先阅读 AGENTS.md 和 PROJECT.md。",
+    "使用 workflows/discovery.md 澄清项目上下文和第一批需求。",
+    "在正式 specification 前使用 workflows/spec-prep.md。"
   ]
 }

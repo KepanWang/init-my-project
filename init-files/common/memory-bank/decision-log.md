@@ -1,12 +1,12 @@
 # Decision Log
 
-Detailed or chronological decision memory.
+更详细或按时间顺序记录的决策记忆。
 
-Use `DECISIONS.md` for concise durable decisions that should be read first. Use this file for supporting detail, history, and lower-level decisions that still matter.
+应优先阅读的简洁长期决策写入 `DECISIONS.md`。本文件用于补充细节、历史背景和仍然重要的较低层级决策。
 
-## Entry Template
+## 条目模板
 
-### YYYY-MM-DD: Decision title
+### YYYY-MM-DD: 决策标题
 
 - Status:
 - Context:

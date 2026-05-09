@@ -1,27 +1,27 @@
 ---
-description: Execute the implementation plan by processing and executing all tasks defined in tasks.md
+description: 通过处理并执行 tasks.md 中定义的全部任务来落实实现计划。
 ---
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 执行前检查
 
-**Check for extension hooks (before implementation)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_implement` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**检查 extension hooks（在 implementation 之前）**：
+- 检查项目根目录下是否存在 `.specify/extensions.yml`
+- 如果存在，读取它并查找 `hooks.before_implement` 下的条目
+- 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
+- 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
+- 对每个剩余的 hook，**不要**尝试解析或求值其 `condition` 表达式：
+  - 如果 hook 没有 `condition` 字段，或其值为 null/空，则视为可执行
+  - 如果 hook 定义了非空的 `condition`，跳过该 hook，并将条件求值留给 HookExecutor 实现
+- 对每个可执行 hook，根据其 `optional` 标志输出以下内容：
+  - **可选 hook**（`optional: true`）：
     ```
     ## Extension Hooks
 
@@ -32,7 +32,7 @@ You **MUST** consider the user input before proceeding (if not empty).
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **强制 hook**（`optional: false`）：
     ```
     ## Extension Hooks
 
@@ -40,15 +40,15 @@ You **MUST** consider the user input before proceeding (if not empty).
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
     
-    Wait for the result of the hook command before proceeding to the Outline.
+     在继续执行下方 Outline 之前，先等待该 hook 命令的结果。
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过
 
-## Outline
+## 执行纲要
 
-1. Run `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks` from repo root and parse FEATURE_DIR and AVAILABLE_DOCS list. All paths must be absolute. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. 在仓库根目录运行 `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks`，并解析 `FEATURE_DIR` 和 `AVAILABLE_DOCS` 列表。所有路径都必须是绝对路径。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
 
-2. **Check checklists status** (if FEATURE_DIR/checklists/ exists):
+2. **检查 checklists 状态**（如果存在 `FEATURE_DIR/checklists/`）：
    - Scan all checklist files in the checklists/ directory
    - For each checklist, count:
      - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
@@ -64,51 +64,51 @@ You **MUST** consider the user input before proceeding (if not empty).
      | security.md | 6   | 6         | 0          | ✓ PASS |
      ```
 
-   - Calculate overall status:
-     - **PASS**: All checklists have 0 incomplete items
-     - **FAIL**: One or more checklists have incomplete items
+     - 计算整体状态：
+      - **PASS**：所有 checklists 的 incomplete item 数都为 0
+      - **FAIL**：存在一个或多个 checklist 仍有 incomplete items
 
-   - **If any checklist is incomplete**:
-     - Display the table with incomplete item counts
-     - **STOP** and ask: "Some checklists are incomplete. Do you want to proceed with implementation anyway? (yes/no)"
-     - Wait for user response before continuing
-     - If user says "no" or "wait" or "stop", halt execution
-     - If user says "yes" or "proceed" or "continue", proceed to step 3
+     - **如果存在未完成的 checklist**：
+      - 展示包含 incomplete item 数量的表格
+      - **停止**并询问：`Some checklists are incomplete. Do you want to proceed with implementation anyway? (yes/no)`
+      - 在继续前等待用户回复
+      - 如果用户回复 `no`、`wait` 或 `stop`，则终止执行
+      - 如果用户回复 `yes`、`proceed` 或 `continue`，则继续执行第 3 步
 
-   - **If all checklists are complete**:
-     - Display the table showing all checklists passed
-     - Automatically proceed to step 3
+     - **如果所有 checklists 都已完成**：
+      - 展示所有 checklist 均通过的表格
+      - 自动继续执行第 3 步
 
-3. Load and analyze the implementation context:
-   - **REQUIRED**: Read tasks.md for the complete task list and execution plan
-   - **REQUIRED**: Read plan.md for tech stack, architecture, and file structure
-   - **IF EXISTS**: Read data-model.md for entities and relationships
-   - **IF EXISTS**: Read contracts/ for API specifications and test requirements
-   - **IF EXISTS**: Read research.md for technical decisions and constraints
-   - **IF EXISTS**: Read quickstart.md for integration scenarios
+3. 加载并分析 implementation 上下文：
+   - **必需**：读取 `tasks.md`，获取完整任务列表和执行计划
+   - **必需**：读取 `plan.md`，获取 tech stack、architecture 和文件结构
+   - **如果存在**：读取 `data-model.md`，获取 entities 和 relationships
+   - **如果存在**：读取 `contracts/`，获取 API 规格与测试要求
+   - **如果存在**：读取 `research.md`，获取技术决策与约束
+   - **如果存在**：读取 `quickstart.md`，获取集成场景
 
-4. **Project Setup Verification**:
-   - **REQUIRED**: Create/verify ignore files based on actual project setup:
+4. **项目准备校验**：
+    - **必需**：根据项目实际情况创建/校验 ignore 文件：
 
-   **Detection & Creation Logic**:
-   - Check if the following command succeeds to determine if the repository is a git repo (create/verify .gitignore if so):
+    **检测与创建逻辑**：
+    - 通过以下命令是否成功执行，判断该仓库是否为 git repo（如果是，则创建/校验 `.gitignore`）：
 
      ```sh
      git rev-parse --git-dir 2>/dev/null
      ```
 
-   - Check if Dockerfile* exists or Docker in plan.md → create/verify .dockerignore
-   - Check if .eslintrc* exists → create/verify .eslintignore
-   - Check if eslint.config.* exists → ensure the config's `ignores` entries cover required patterns
-   - Check if .prettierrc* exists → create/verify .prettierignore
-   - Check if .npmrc or package.json exists → create/verify .npmignore (if publishing)
-   - Check if terraform files (*.tf) exist → create/verify .terraformignore
-   - Check if .helmignore needed (helm charts present) → create/verify .helmignore
+    - 检查是否存在 `Dockerfile*`，或 `plan.md` 中是否涉及 Docker → 创建/校验 `.dockerignore`
+    - 检查是否存在 `.eslintrc*` → 创建/校验 `.eslintignore`
+    - 检查是否存在 `eslint.config.*` → 确保配置中的 `ignores` 条目覆盖所需模式
+    - 检查是否存在 `.prettierrc*` → 创建/校验 `.prettierignore`
+    - 检查是否存在 `.npmrc` 或 `package.json` → 创建/校验 `.npmignore`（如果需要发布）
+    - 检查是否存在 terraform 文件（`*.tf`）→ 创建/校验 `.terraformignore`
+    - 检查是否需要 `.helmignore`（存在 helm charts）→ 创建/校验 `.helmignore`
 
-   **If ignore file already exists**: Verify it contains essential patterns, append missing critical patterns only
-   **If ignore file missing**: Create with full pattern set for detected technology
+    **如果 ignore 文件已存在**：校验其是否包含关键模式，只追加缺失的关键项
+    **如果 ignore 文件不存在**：根据检测到的技术栈创建完整模式集
 
-   **Common Patterns by Technology** (from plan.md tech stack):
+    **按技术分类的常见模式**（来自 `plan.md` 的 tech stack）：
    - **Node.js/JavaScript/TypeScript**: `node_modules/`, `dist/`, `build/`, `*.log`, `.env*`
    - **Python**: `__pycache__/`, `*.pyc`, `.venv/`, `venv/`, `dist/`, `*.egg-info/`
    - **Java**: `target/`, `*.class`, `*.jar`, `.gradle/`, `build/`
@@ -124,59 +124,59 @@ You **MUST** consider the user input before proceeding (if not empty).
    - **R**: `.Rproj.user/`, `.Rhistory`, `.RData`, `.Ruserdata`, `*.Rproj`, `packrat/`, `renv/`
    - **Universal**: `.DS_Store`, `Thumbs.db`, `*.tmp`, `*.swp`, `.vscode/`, `.idea/`
 
-   **Tool-Specific Patterns**:
+    **工具相关模式**：
    - **Docker**: `node_modules/`, `.git/`, `Dockerfile*`, `.dockerignore`, `*.log*`, `.env*`, `coverage/`
    - **ESLint**: `node_modules/`, `dist/`, `build/`, `coverage/`, `*.min.js`
    - **Prettier**: `node_modules/`, `dist/`, `build/`, `coverage/`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`
    - **Terraform**: `.terraform/`, `*.tfstate*`, `*.tfvars`, `.terraform.lock.hcl`
    - **Kubernetes/k8s**: `*.secret.yaml`, `secrets/`, `.kube/`, `kubeconfig*`, `*.key`, `*.crt`
 
-5. Parse tasks.md structure and extract:
-   - **Task phases**: Setup, Tests, Core, Integration, Polish
-   - **Task dependencies**: Sequential vs parallel execution rules
-   - **Task details**: ID, description, file paths, parallel markers [P]
-   - **Execution flow**: Order and dependency requirements
+5. 解析 `tasks.md` 结构并提取：
+   - **任务阶段**：Setup、Tests、Core、Integration、Polish
+   - **任务依赖**：串行与并行执行规则
+   - **任务细节**：ID、description、file paths、并行标记 [P]
+   - **执行流程**：执行顺序与依赖要求
 
-6. Execute implementation following the task plan:
-   - **Phase-by-phase execution**: Complete each phase before moving to the next
-   - **Respect dependencies**: Run sequential tasks in order, parallel tasks [P] can run together  
-   - **Follow TDD approach**: Execute test tasks before their corresponding implementation tasks
-   - **File-based coordination**: Tasks affecting the same files must run sequentially
-   - **Validation checkpoints**: Verify each phase completion before proceeding
+6. 按任务计划执行 implementation：
+   - **按阶段执行**：完成当前阶段后再进入下一阶段
+   - **遵守依赖关系**：串行任务按顺序执行，并行任务 [P] 可同时进行  
+   - **遵循 TDD 方式**：先执行测试任务，再执行对应的实现任务
+   - **按文件协调**：影响同一文件的任务必须串行执行
+   - **设置校验检查点**：每个阶段完成后都先验证，再继续后续阶段
 
-7. Implementation execution rules:
-   - **Setup first**: Initialize project structure, dependencies, configuration
-   - **Tests before code**: If you need to write tests for contracts, entities, and integration scenarios
-   - **Core development**: Implement models, services, CLI commands, endpoints
-   - **Integration work**: Database connections, middleware, logging, external services
-   - **Polish and validation**: Unit tests, performance optimization, documentation
+7. implementation 执行规则：
+   - **先做 Setup**：初始化项目结构、依赖和配置
+   - **测试先于代码**：如果需要为 contracts、entities 和 integration scenarios 编写测试，则先写测试
+   - **核心开发**：实现 models、services、CLI commands、endpoints
+   - **集成工作**：处理 database connections、middleware、logging、external services
+   - **收尾与校验**：unit tests、performance optimization、documentation
 
-8. Progress tracking and error handling:
-   - Report progress after each completed task
-   - Halt execution if any non-parallel task fails
-   - For parallel tasks [P], continue with successful tasks, report failed ones
-   - Provide clear error messages with context for debugging
-   - Suggest next steps if implementation cannot proceed
-   - **IMPORTANT** For completed tasks, make sure to mark the task off as [X] in the tasks file.
+8. 进度跟踪与错误处理：
+   - 每完成一个任务后汇报进度
+   - 如果任何非并行任务失败，立即停止执行
+   - 对于并行任务 [P]，继续完成成功的任务，并报告失败项
+   - 提供带上下文的清晰错误信息，便于调试
+   - 如果 implementation 无法继续，给出下一步建议
+   - **重要**：对已经完成的任务，务必在 `tasks.md` 中将对应项标记为 `[X]`
 
-9. Completion validation:
-   - Verify all required tasks are completed
-   - Check that implemented features match the original specification
-   - Validate that tests pass and coverage meets requirements
-   - Confirm the implementation follows the technical plan
-   - Report final status with summary of completed work
+9. 完成校验：
+   - 确认所有必需任务都已完成
+   - 检查已实现功能是否与原始规格一致
+   - 验证测试已通过且覆盖率满足要求
+   - 确认 implementation 遵循 technical plan
+   - 输出最终状态以及已完成工作的摘要
 
-Note: This command assumes a complete task breakdown exists in tasks.md. If tasks are incomplete or missing, suggest running `/speckit.tasks` first to regenerate the task list.
+注意：该命令假定 `tasks.md` 中已经存在完整的任务拆解。如果任务不完整或缺失，应建议先运行 `/speckit.tasks` 重新生成任务列表。
 
-10. **Check for extension hooks**: After completion validation, check if `.specify/extensions.yml` exists in the project root.
-    - If it exists, read it and look for entries under the `hooks.after_implement` key
-    - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-    - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-    - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-      - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-      - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-    - For each executable hook, output the following based on its `optional` flag:
-      - **Optional hook** (`optional: true`):
+10. **检查 extension hooks**：完成校验后，检查项目根目录下是否存在 `.specify/extensions.yml`。
+     - 如果存在，读取它并查找 `hooks.after_implement` 下的条目
+     - 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
+     - 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
+     - 对每个剩余的 hook，**不要**尝试解析或求值其 `condition` 表达式：
+       - 如果 hook 没有 `condition` 字段，或其值为 null/空，则视为可执行
+       - 如果 hook 定义了非空的 `condition`，跳过该 hook，并将条件求值留给 HookExecutor 实现
+     - 对每个可执行 hook，根据其 `optional` 标志输出以下内容：
+       - **可选 hook**（`optional: true`）：
         ```
         ## Extension Hooks
 
@@ -187,7 +187,7 @@ Note: This command assumes a complete task breakdown exists in tasks.md. If task
         Prompt: {prompt}
         To execute: `/{command}`
         ```
-      - **Mandatory hook** (`optional: false`):
+       - **强制 hook**（`optional: false`）：
         ```
         ## Extension Hooks
 
@@ -195,4 +195,4 @@ Note: This command assumes a complete task breakdown exists in tasks.md. If task
         Executing: `/{command}`
         EXECUTE_COMMAND: {command}
         ```
-    - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+     - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过

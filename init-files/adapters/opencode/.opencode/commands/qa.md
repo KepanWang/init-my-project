@@ -1,16 +1,16 @@
 ---
-description: Run acceptance QA against source-of-truth criteria
+description: 基于事实源标准执行验收 QA
 agent: build
 ---
 
-Follow `workflows/qa.md`.
+遵循 `workflows/qa.md`。
 
-Use documented commands and report untested areas explicitly.
+使用已记录命令，并明确报告未测试区域。
 
-Verify acceptance criteria, user scenarios, edge cases, regressions, documented commands, and unsupported areas. Prefer real commands from `PROJECT.md`, `RUNBOOK.md`, or `scripts/validate.sh`.
+验证 acceptance criteria、user scenarios、edge cases、regressions、已记录命令和未覆盖区域。优先使用 `PROJECT.md`、`RUNBOOK.md` 或 `scripts/validate.sh` 中的真实命令。
 
-Output a QA report with scope, criteria results, test results, issues found, not-tested areas, and release readiness.
+输出 QA 报告，包含 scope、criteria results、test results、issues found、not-tested areas 和 release readiness。
 
-User request:
+用户请求：
 
 $ARGUMENTS

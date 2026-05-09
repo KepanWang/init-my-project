@@ -1,6 +1,6 @@
 ---
 name: "speckit-constitution"
-description: "Create or update the project constitution from interactive or provided principle inputs, ensuring all dependent templates stay in sync."
+description: "根据交互式输入或已提供的原则输入创建或更新项目 constitution，并确保所有依赖模板保持同步。"
 compatibility: "Requires spec-kit project structure with .specify/ directory"
 metadata:
   author: "github-spec-kit"
@@ -8,17 +8,17 @@ metadata:
 ---
 
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 执行前检查
 
-**Check for extension hooks (before constitution update)**:
+**检查 extension hooks（在 constitution 更新之前）**：
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_constitution` key
 - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
@@ -50,15 +50,15 @@ You **MUST** consider the user input before proceeding (if not empty).
     ```
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
 
-## Outline
+## 执行纲要
 
-You are updating the project constitution at `.specify/memory/constitution.md`. This file is a TEMPLATE containing placeholder tokens in square brackets (e.g. `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Your job is to (a) collect/derive concrete values, (b) fill the template precisely, and (c) propagate any amendments across dependent artifacts.
+你正在更新位于 `.specify/memory/constitution.md` 的项目 constitution。该文件是一个 TEMPLATE，其中包含用方括号表示的占位 token（例如 `[PROJECT_NAME]`、`[PRINCIPLE_1_NAME]`）。你的任务是：(a) 收集或推导具体值，(b) 精确填充模板，(c) 将任何修订同步传播到相关依赖产物中。
 
-**Note**: If `.specify/memory/constitution.md` does not exist yet, it should have been initialized from `.specify/templates/constitution-template.md` during project setup. If it's missing, copy the template first.
+**注意**：如果 `.specify/memory/constitution.md` 还不存在，它本应在项目初始化时由 `.specify/templates/constitution-template.md` 生成。如果缺失，请先复制模板。
 
-Follow this execution flow:
+按以下流程执行：
 
-1. Load the existing constitution at `.specify/memory/constitution.md`.
+1. 读取现有的 `.specify/memory/constitution.md`。
    - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
    **IMPORTANT**: The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
 
@@ -119,9 +119,9 @@ If critical info missing (e.g., ratification date truly unknown), insert `TODO(<
 
 Do not create a new template; always operate on the existing `.specify/memory/constitution.md` file.
 
-## Post-Execution Checks
+## 执行后检查
 
-**Check for extension hooks (after constitution update)**:
+**检查 extension hooks（在 constitution 更新之后）**：
 Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.after_constitution` key
 - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally

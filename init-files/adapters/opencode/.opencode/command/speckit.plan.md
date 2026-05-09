@@ -1,35 +1,35 @@
 ---
-description: Execute the implementation planning workflow using the plan template to generate design artifacts.
+description: 使用 plan 模板执行实现规划流程并生成设计产物。
 handoffs: 
-  - label: Create Tasks
+  - label: 创建任务
     agent: speckit.tasks
-    prompt: Break the plan into tasks
+    prompt: 将计划拆解为任务
     send: true
-  - label: Create Checklist
+  - label: 创建检查清单
     agent: speckit.checklist
-    prompt: Create a checklist for the following domain...
+    prompt: 为以下领域创建 checklist...
 ---
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 执行前检查
 
-**Check for extension hooks (before planning)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_plan` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
+**检查 extension hooks（在 planning 之前）**：
+- 检查项目根目录下是否存在 `.specify/extensions.yml`
+- 如果存在，读取它并查找 `hooks.before_plan` 下的条目
+- 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
+- 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
+- 对每个剩余的 hook，**不要**尝试解析或求值其 `condition` 表达式：
+  - 如果 hook 没有 `condition` 字段，或其值为 null/空，则视为可执行
+  - 如果 hook 定义了非空的 `condition`，跳过该 hook，并将条件求值留给 HookExecutor 实现
+- 对每个可执行 hook，根据其 `optional` 标志输出以下内容：
+  - **可选 hook**（`optional: true`）：
     ```
     ## Extension Hooks
 
@@ -40,7 +40,7 @@ You **MUST** consider the user input before proceeding (if not empty).
     Prompt: {prompt}
     To execute: `/{command}`
     ```
-  - **Mandatory hook** (`optional: false`):
+  - **强制 hook**（`optional: false`）：
     ```
     ## Extension Hooks
 
@@ -48,36 +48,36 @@ You **MUST** consider the user input before proceeding (if not empty).
     Executing: `/{command}`
     EXECUTE_COMMAND: {command}
 
-    Wait for the result of the hook command before proceeding to the Outline.
+     在继续执行下方 Outline 之前，先等待该 hook 命令的结果。
     ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+- 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过
 
-## Outline
+## 执行纲要
 
-1. **Setup**: Run `.specify/scripts/bash/setup-plan.sh --json` from repo root and parse JSON for FEATURE_SPEC, IMPL_PLAN, SPECS_DIR, BRANCH. For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+1. **准备**：在仓库根目录运行 `.specify/scripts/bash/setup-plan.sh --json`，并从 JSON 中解析 `FEATURE_SPEC`、`IMPL_PLAN`、`SPECS_DIR`、`BRANCH`。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
 
-2. **Load context**: Read FEATURE_SPEC and `.specify/memory/constitution.md`. Load IMPL_PLAN template (already copied).
+2. **加载上下文**：读取 `FEATURE_SPEC` 和 `.specify/memory/constitution.md`。加载 `IMPL_PLAN` 模板（已复制完成）。
 
-3. **Execute plan workflow**: Follow the structure in IMPL_PLAN template to:
-   - Fill Technical Context (mark unknowns as "NEEDS CLARIFICATION")
-   - Fill Constitution Check section from constitution
-   - Evaluate gates (ERROR if violations unjustified)
-   - Phase 0: Generate research.md (resolve all NEEDS CLARIFICATION)
-   - Phase 1: Generate data-model.md, contracts/, quickstart.md
-   - Phase 1: Update agent context by running the agent script
-   - Re-evaluate Constitution Check post-design
+3. **执行 plan 工作流**：按照 `IMPL_PLAN` 模板中的结构执行：
+   - 填写 Technical Context（未知项标记为 `NEEDS CLARIFICATION`）
+   - 基于 constitution 填写 Constitution Check 章节
+   - 执行 gate 评估（若存在无正当理由的违规则报 `ERROR`）
+   - Phase 0：生成 `research.md`（解决全部 `NEEDS CLARIFICATION`）
+   - Phase 1：生成 `data-model.md`、`contracts/`、`quickstart.md`
+   - Phase 1：通过运行 agent 脚本更新 agent context
+   - 设计完成后重新评估 Constitution Check
 
-4. **Stop and report**: Command ends after Phase 2 planning. Report branch, IMPL_PLAN path, and generated artifacts.
+4. **停止并汇报**：命令在 Phase 2 planning 完成后结束。输出 branch、`IMPL_PLAN` 路径以及生成的产物。
 
-5. **Check for extension hooks**: After reporting, check if `.specify/extensions.yml` exists in the project root.
-   - If it exists, read it and look for entries under the `hooks.after_plan` key
-   - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-   - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-   - For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-     - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-     - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-   - For each executable hook, output the following based on its `optional` flag:
-     - **Optional hook** (`optional: true`):
+5. **检查 extension hooks**：汇报后，检查项目根目录下是否存在 `.specify/extensions.yml`。
+- 如果存在，读取它并查找 `hooks.after_plan` 下的条目
+- 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
+- 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
+- 对每个剩余的 hook，**不要**尝试解析或求值其 `condition` 表达式：
+     - 如果 hook 没有 `condition` 字段，或其值为 null/空，则视为可执行
+     - 如果 hook 定义了非空的 `condition`，跳过该 hook，并将条件求值留给 HookExecutor 实现
+   - 对每个可执行 hook，根据其 `optional` 标志输出以下内容：
+      - **可选 hook**（`optional: true`）：
        ```
        ## Extension Hooks
 
@@ -88,7 +88,7 @@ You **MUST** consider the user input before proceeding (if not empty).
        Prompt: {prompt}
        To execute: `/{command}`
        ```
-     - **Mandatory hook** (`optional: false`):
+      - **强制 hook**（`optional: false`）：
        ```
        ## Extension Hooks
 
@@ -96,18 +96,18 @@ You **MUST** consider the user input before proceeding (if not empty).
        Executing: `/{command}`
        EXECUTE_COMMAND: {command}
        ```
-   - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+    - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过
 
-## Phases
+## 阶段
 
-### Phase 0: Outline & Research
+### Phase 0：Outline 与 Research
 
-1. **Extract unknowns from Technical Context** above:
-   - For each NEEDS CLARIFICATION → research task
-   - For each dependency → best practices task
-   - For each integration → patterns task
+1. **从上方的 Technical Context 中提取未知项**：
+   - 每个 `NEEDS CLARIFICATION` → 一个 research task
+   - 每个 dependency → 一个 best practices task
+   - 每个 integration → 一个 patterns task
 
-2. **Generate and dispatch research agents**:
+2. **生成并派发 research agents**：
 
    ```text
    For each unknown in Technical Context:
@@ -116,34 +116,38 @@ You **MUST** consider the user input before proceeding (if not empty).
      Task: "Find best practices for {tech} in {domain}"
    ```
 
-3. **Consolidate findings** in `research.md` using format:
-   - Decision: [what was chosen]
-   - Rationale: [why chosen]
-   - Alternatives considered: [what else evaluated]
+3. 在 `research.md` 中**汇总结论**，格式如下：
+   - Decision: [选择了什么]
+   - Rationale: [为什么这样选]
+   - Alternatives considered: [还评估过哪些备选方案]
 
-**Output**: research.md with all NEEDS CLARIFICATION resolved
+**输出**：一个已解决全部 `NEEDS CLARIFICATION` 的 `research.md`
 
-### Phase 1: Design & Contracts
+### Phase 1：Design 与 Contracts
 
-**Prerequisites:** `research.md` complete
+**前置条件：** `research.md` 已完成
 
-1. **Extract entities from feature spec** → `data-model.md`:
+1. **从 feature spec 中提取实体** → `data-model.md`：
    - Entity name, fields, relationships
    - Validation rules from requirements
    - State transitions if applicable
 
-2. **Define interface contracts** (if project has external interfaces) → `/contracts/`:
-   - Identify what interfaces the project exposes to users or other systems
-   - Document the contract format appropriate for the project type
-   - Examples: public APIs for libraries, command schemas for CLI tools, endpoints for web services, grammars for parsers, UI contracts for applications
-   - Skip if project is purely internal (build scripts, one-off tools, etc.)
+2. **定义接口契约**（如果项目存在外部接口）→ `/contracts/`：
+   - 识别项目向用户或其他系统暴露了哪些接口
+   - 记录适合该项目类型的契约格式
+   - 示例：库的 public APIs、CLI 工具的命令 schema、web services 的 endpoints、解析器的 grammar、应用的 UI contracts
+   - 如果项目完全是内部使用（例如 build scripts、一次性工具等），则跳过
 
-3. **Agent context update**:
-   - Update the plan reference between the `<!-- SPECKIT START -->` and `<!-- SPECKIT END -->` markers in `AGENTS.md` to point to the plan file created in step 1 (the IMPL_PLAN path)
+3. **更新 Agent context**：
+   - 运行 `.specify/scripts/bash/update-agent-context.sh opencode`
+   - 这些脚本会识别当前使用的是哪个 AI agent
+   - 更新对应的 agent-specific context 文件
+   - 仅添加当前计划中新增的技术项
+   - 保留标记区间之间的手工补充内容
 
-**Output**: data-model.md, /contracts/*, quickstart.md, updated agent context file
+**输出**：`data-model.md`、`/contracts/*`、`quickstart.md`、agent-specific 文件
 
-## Key rules
+## 关键规则
 
-- Use absolute paths for filesystem operations; use project-relative paths for references in documentation and agent context files
-- ERROR on gate failures or unresolved clarifications
+- 使用绝对路径
+- 如果 gate 校验失败，或仍有未解决的 clarifications，则报 `ERROR`

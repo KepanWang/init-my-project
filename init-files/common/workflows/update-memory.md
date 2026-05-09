@@ -2,14 +2,14 @@
 
 受控更新项目记忆。
 
-## Steps
+## 步骤
 
 - 读取 retro、lessons、decisions、session summaries。
 - 改高优先级规则文件前先提出建议。
 - 不把一次性修复塞进 `AGENTS.md`。
 - 按目的地分类。
 
-## Promotion Logic
+## 提升逻辑
 
 - 单 feature：`specs/<feature>/retrospective.md`。
 - 跨 feature：`memory-bank/lessons-learned.md`。

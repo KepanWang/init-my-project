@@ -1,10 +1,10 @@
 # RUNBOOK.md
 
-## Purpose
+## 目的
 
 记录运行、测试、部署、回滚、排障方法。
 
-## Common Commands
+## 常用命令
 
 - Install:
 - Run locally:
@@ -14,89 +14,89 @@
 - Build:
 - Validate all:
 
-## Local Development
+## 本地开发
 
-- Prerequisites:
-- Setup steps:
-- Local URLs:
-- Common local failures:
+- 前置条件:
+- 初始化步骤:
+- 本地 URL:
+- 常见本地故障:
 
-## Testing
+## 测试
 
-- Unit tests:
-- Integration tests:
-- End-to-end tests:
-- Manual QA:
+- 单元测试:
+- 集成测试:
+- 端到端测试:
+- 手动 QA:
 
-## Debugging
+## 调试
 
-- Logs:
-- Debug command:
-- Useful dashboards:
-- Known failure modes:
+- 日志:
+- 调试命令:
+- 有用的 dashboard:
+- 已知故障模式:
 
-## Deployment
+## 部署
 
-- Environments:
-- Deployment trigger:
-- Build artifact:
-- Rollout steps:
-- Verification steps:
+- 环境:
+- 部署触发方式:
+- 构建产物:
+- 发布步骤:
+- 验证步骤:
 
-## Rollback
+## 回滚
 
-- Rollback trigger:
-- Rollback command or process:
-- Verification after rollback:
+- 回滚触发条件:
+- 回滚命令或流程:
+- 回滚后验证:
 
-## Data / Migration Procedures
+## 数据 / Migration 流程
 
-- Migration command:
-- Backup process:
-- Restore process:
-- Safety checks:
+- Migration 命令:
+- 备份流程:
+- 恢复流程:
+- 安全检查:
 
-## Incident Notes
+## Incident 记录
 
 - 只记录可复用的 incident 诊断/恢复经验。
 
-## Environment Variables
+## 环境变量
 
-- Name:
-- Purpose:
-- Required:
-- Secret:
-- Where configured:
+- 名称:
+- 用途:
+- 是否必需:
+- 是否 secret:
+- 配置位置:
 
-## Recovery
+## 恢复
 
-- Rollback procedure:
-- Data recovery procedure:
-- Emergency contacts or ownership:
+- 回滚流程:
+- 数据恢复流程:
+- 紧急联系人或负责方:
 
-## Troubleshooting
+## 故障排查
 
-### Service Will Not Start
+### 服务无法启动
 
-- Check:
-- Logs:
-- Common causes:
-- Fixes:
+- 检查项:
+- 日志:
+- 常见原因:
+- 修复方法:
 
-### Dependency Or Infra Failure
+### 依赖或基础设施故障
 
-- Check:
-- Logs:
-- Common causes:
-- Fixes:
+- 检查项:
+- 日志:
+- 常见原因:
+- 修复方法:
 
-## References
+## 参考
 
 - Dashboards:
 - Alerts:
-- External runbooks:
+- 外部 runbook:
 
-## Knowledge Promotion
+## 知识提升
 
 - 可复用操作步骤写这里。
 - 一次性排障记录留在 `SESSION_SUMMARY.md`，重复出现再提升。

@@ -1,6 +1,6 @@
 ---
 name: "plan-prep"
-description: "Turn the current feature spec.md into better input for speckit-plan."
+description: "把当前 feature 的 spec.md 整理成更适合 speckit-plan 的输入。"
 compatibility: "Project workflow skill"
 metadata:
   author: "init-my-project"
@@ -9,6 +9,6 @@ metadata:
 
 # Plan Prep
 
-Use this skill to turn the current feature `spec.md` into better input for `/speckit.plan`.
+使用此 skill，把当前 feature 的 `spec.md` 整理成更适合 `/speckit.plan` 的输入。
 
-Follow `workflows/plan-prep.md`. Read the relevant project constraints, summarize architecture direction and risks, and output a `Plan Prep Draft` plus a suggested `/speckit.plan` prompt.
+遵循 `workflows/plan-prep.md`。读取相关项目约束，总结架构方向和风险，并输出 `Plan Prep Draft` 与建议的 `/speckit.plan` prompt。

@@ -1,3 +1,3 @@
 type: minimal
-description: Core project memory and operating rules only.
+description: 仅包含项目核心 memory 与操作规则。
 manifest: manifests/minimal.json

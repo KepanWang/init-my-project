@@ -1,4 +1,4 @@
 type: opencode-full
-description: OpenCode profile plus preview deployment placeholder.
+description: OpenCode profile，加上预览部署占位内容。
 manifest: manifests/opencode-full.json
 full: true

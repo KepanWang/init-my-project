@@ -1,6 +1,6 @@
 {
   "name": "codex",
-  "description": "Common project framework plus vendored Codex Spec Kit scaffold and skills.",
+  "description": "通用项目框架，加上 vendored Codex Spec Kit scaffold 与 skills。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -17,9 +17,9 @@
     {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
-    "Open the project with Codex tooling.",
-    "Review AGENTS.md and PROJECT.md.",
-    "Use discovery to clarify project context and first requirements.",
-    "Use Codex skills as thin wrappers around workflows/, including plan-prep before /speckit.plan."
+    "使用 Codex tooling 打开项目。",
+    "先阅读 AGENTS.md 和 PROJECT.md。",
+    "使用 discovery 澄清项目上下文和第一批需求。",
+    "把 Codex skills 作为 workflows/ 的轻量 wrapper 使用，包括在 /speckit.plan 前先用 plan-prep。"
   ]
 }

@@ -1,19 +1,19 @@
 # DECISIONS.md
 
-Record durable technical and product decisions here. Do not use this file for temporary implementation notes.
+在此记录长期有效的技术和产品决策。不要把临时实现笔记写进来。
 
-Add newer decisions above older ones so the latest context stays visible.
+新决策写在旧决策上方，确保最新上下文始终可见。
 
-## Decision Template
+## 决策模板
 
-### YYYY-MM-DD: Decision title
+### YYYY-MM-DD: 决策标题
 
-- Status: proposed | accepted | superseded | deprecated
-- Context:
-- Decision:
-- Rationale:
-- Alternatives considered:
-- Consequences:
-- Follow-up:
+- 状态：proposed | accepted | superseded | deprecated
+- 背景：
+- 决策：
+- 理由：
+- 备选方案：
+- 影响：
+- 后续事项：
 
 ---

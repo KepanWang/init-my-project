@@ -1,23 +1,23 @@
 # Project Brief
 
-Durable background for the project. Keep this stable and concise.
+项目的长期背景信息。保持稳定且简洁。
 
-## Purpose
+## 目的
 
-- To be filled from `/office-hours`, `/discovery`, or an accepted project brief.
+- 由 `/office-hours`、`/discovery` 或已接受的 project brief 填写。
 
-## Product Context
+## 产品上下文
 
-- To be filled once users, workflows, and outcomes are confirmed.
+- 在用户、workflow 与目标结果确认后填写。
 
-## Success Criteria
+## 成功标准
 
-- To be filled from accepted requirements and measurable project goals.
+- 根据已接受的 requirements 和可衡量的项目目标填写。
 
-## Important Constraints
+## 重要约束
 
-- To be filled with durable technical, business, security, or operational constraints.
+- 填写长期有效的技术、业务、安全或运维约束。
 
 ## Non-Goals
 
-- To be filled with explicit out-of-scope decisions.
+- 填写明确的范围外决策。

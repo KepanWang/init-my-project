@@ -1,48 +1,48 @@
 ---
-description: "Auto-commit changes after a Spec Kit command completes"
+description: "在 Spec Kit 命令完成后自动提交变更"
 ---
 
 # Auto-Commit Changes
 
-Automatically stage and commit all changes after a Spec Kit command completes.
+在 Spec Kit 命令完成后，自动暂存并提交所有变更。
 
-## Behavior
+## 行为
 
-This command is invoked as a hook after (or before) core commands. It:
+该命令作为 core command 的前置或后置 hook 被调用。它会：
 
-1. Determines the event name from the hook context (e.g., if invoked as an `after_specify` hook, the event is `after_specify`; if `before_plan`, the event is `before_plan`)
-2. Checks `.specify/extensions/git/git-config.yml` for the `auto_commit` section
-3. Looks up the specific event key to see if auto-commit is enabled
-4. Falls back to `auto_commit.default` if no event-specific key exists
-5. Uses the per-command `message` if configured, otherwise a default message
-6. If enabled and there are uncommitted changes, runs `git add .` + `git commit`
+1. 从 hook 上下文确定事件名（例如由 `after_specify` 触发时事件名就是 `after_specify`；由 `before_plan` 触发时就是 `before_plan`）
+2. 检查 `.specify/extensions/git/git-config.yml` 中的 `auto_commit` 配置段
+3. 查看该事件对应的 key 是否启用了 auto-commit
+4. 若没有事件级配置，则回退到 `auto_commit.default`
+5. 若配置了该命令的 `message`，则使用该 message；否则使用默认 message
+6. 如果已启用且存在未提交变更，则执行 `git add .` + `git commit`
 
-## Execution
+## 执行
 
-Determine the event name from the hook that triggered this command, then run the script:
+先根据触发该命令的 hook 确定事件名，再运行脚本：
 
 - **Bash**: `.specify/extensions/git/scripts/bash/auto-commit.sh <event_name>`
 - **PowerShell**: `.specify/extensions/git/scripts/powershell/auto-commit.ps1 <event_name>`
 
-Replace `<event_name>` with the actual hook event (e.g., `after_specify`, `before_plan`, `after_implement`).
+将 `<event_name>` 替换为真实 hook 事件（例如 `after_specify`、`before_plan`、`after_implement`）。
 
-## Configuration
+## 配置
 
-In `.specify/extensions/git/git-config.yml`:
+在 `.specify/extensions/git/git-config.yml` 中：
 
 ```yaml
 auto_commit:
-  default: false          # Global toggle — set true to enable for all commands
+  default: false          # 全局开关，设为 true 则对所有命令启用
   after_specify:
-    enabled: true          # Override per-command
+    enabled: true          # 命令级覆盖
     message: "[Spec Kit] Add specification"
   after_plan:
     enabled: false
     message: "[Spec Kit] Add implementation plan"
 ```
 
-## Graceful Degradation
+## 优雅降级
 
-- If Git is not available or the current directory is not a repository: skips with a warning
-- If no config file exists: skips (disabled by default)
-- If no changes to commit: skips with a message
+- 如果 Git 不可用或当前目录不是仓库：警告后跳过
+- 如果配置文件不存在：跳过（默认关闭）
+- 如果没有可提交变更：输出提示并跳过

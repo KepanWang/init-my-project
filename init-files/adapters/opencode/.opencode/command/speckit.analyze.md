@@ -1,92 +1,58 @@
 ---
-description: Perform a non-destructive cross-artifact consistency and quality analysis across spec.md, plan.md, and tasks.md after task generation.
+description: 在任务生成完成后，对 spec.md、plan.md 和 tasks.md 执行不修改文件的跨产物一致性与质量分析。
 ---
 
-## User Input
+## 用户输入
 
 ```text
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty).
+继续之前，你**必须**先考虑用户输入内容（如果不为空）。
 
-## Pre-Execution Checks
+## 目标
 
-**Check for extension hooks (before analysis)**:
-- Check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.before_analyze` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
+在进入实现前，识别三个核心产物（`spec.md`、`plan.md`、`tasks.md`）之间的不一致、重复、歧义以及定义不足的内容。该命令只能在 `/speckit.tasks` 成功生成完整 `tasks.md` 之后运行。
 
-    **Optional Pre-Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
+## 操作约束
 
-    Prompt: {prompt}
-    To execute: `/{command}`
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
+**严格只读**：**不要**修改任何文件。输出结构化分析报告。可以提供可选的修复建议方案，但只有在用户明确批准后，后续编辑命令才可以手动执行。
 
-    **Automatic Pre-Hook**: {extension}
-    Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+**Constitution 权威性**：在本分析范围内，项目 constitution（`.specify/memory/constitution.md`）是**不可协商**的。凡是与 constitution 冲突的问题，自动视为 CRITICAL，必须通过调整 spec、plan 或 tasks 来解决，不能弱化、重解释，或悄悄忽略该原则。如果需要修改原则本身，必须在 `/speckit.analyze` 之外，以单独且明确的 constitution 更新来完成。
 
-    Wait for the result of the hook command before proceeding to the Goal.
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+## 执行步骤
 
-## Goal
+### 1. 初始化分析上下文
 
-Identify inconsistencies, duplications, ambiguities, and underspecified items across the three core artifacts (`spec.md`, `plan.md`, `tasks.md`) before implementation. This command MUST run only after `/speckit.tasks` has successfully produced a complete `tasks.md`.
-
-## Operating Constraints
-
-**STRICTLY READ-ONLY**: Do **not** modify any files. Output a structured analysis report. Offer an optional remediation plan (user must explicitly approve before any follow-up editing commands would be invoked manually).
-
-**Constitution Authority**: The project constitution (`.specify/memory/constitution.md`) is **non-negotiable** within this analysis scope. Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks—not dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/speckit.analyze`.
-
-## Execution Steps
-
-### 1. Initialize Analysis Context
-
-Run `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_DOCS. Derive absolute paths:
+在仓库根目录运行一次 `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks`，并从 JSON 中解析 `FEATURE_DIR` 和 `AVAILABLE_DOCS`。据此推导绝对路径：
 
 - SPEC = FEATURE_DIR/spec.md
 - PLAN = FEATURE_DIR/plan.md
 - TASKS = FEATURE_DIR/tasks.md
 
-Abort with an error message if any required file is missing (instruct the user to run missing prerequisite command).
-For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
+如果任何必需文件缺失，则报错并提示用户运行缺失的前置命令。
+对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
 
-### 2. Load Artifacts (Progressive Disclosure)
+### 2. 加载产物（渐进式披露）
 
-Load only the minimal necessary context from each artifact:
+从每个产物中只加载最少且必要的上下文：
 
-**From spec.md:**
+**来自 spec.md：**
 
 - Overview/Context
 - Functional Requirements
-- Success Criteria (measurable outcomes — e.g., performance, security, availability, user success, business impact)
+- Success Criteria（可衡量结果，例如 performance、security、availability、user success、business impact）
 - User Stories
-- Edge Cases (if present)
+- Edge Cases（如果存在）
 
-**From plan.md:**
+**来自 plan.md：**
 
 - Architecture/stack choices
 - Data Model references
 - Phases
 - Technical constraints
 
-**From tasks.md:**
+**来自 tasks.md：**
 
 - Task IDs
 - Descriptions
@@ -94,69 +60,69 @@ Load only the minimal necessary context from each artifact:
 - Parallel markers [P]
 - Referenced file paths
 
-**From constitution:**
+**来自 constitution：**
 
-- Load `.specify/memory/constitution.md` for principle validation
+- 读取 `.specify/memory/constitution.md` 以校验原则约束
 
-### 3. Build Semantic Models
+### 3. 构建语义模型
 
-Create internal representations (do not include raw artifacts in output):
+创建内部表示（输出中不要包含原始产物全文）：
 
-- **Requirements inventory**: For each Functional Requirement (FR-###) and Success Criterion (SC-###), record a stable key. Use the explicit FR-/SC- identifier as the primary key when present, and optionally also derive an imperative-phrase slug for readability (e.g., "User can upload file" → `user-can-upload-file`). Include only Success Criteria items that require buildable work (e.g., load-testing infrastructure, security audit tooling), and exclude post-launch outcome metrics and business KPIs (e.g., "Reduce support tickets by 50%").
-- **User story/action inventory**: Discrete user actions with acceptance criteria
-- **Task coverage mapping**: Map each task to one or more requirements or stories (inference by keyword / explicit reference patterns like IDs or key phrases)
-- **Constitution rule set**: Extract principle names and MUST/SHOULD normative statements
+- **Requirements inventory**：对每个 Functional Requirement（FR-###）和 Success Criterion（SC-###）记录一个稳定键。若存在显式的 FR-/SC- 标识符，则优先用其作为主键；为提升可读性，也可额外派生 imperative-phrase slug（例如 `User can upload file` → `user-can-upload-file`）。只纳入那些需要可构建工作支撑的 Success Criteria 项（例如 load-testing infrastructure、security audit tooling），排除上线后的结果指标和业务 KPI（例如 `Reduce support tickets by 50%`）。
+- **User story/action inventory**：带 acceptance criteria 的离散用户动作清单
+- **Task coverage mapping**：将每个 task 映射到一个或多个 requirements 或 stories（通过关键词或显式引用模式，例如 ID 或关键短语进行推断）
+- **Constitution rule set**：提取原则名称以及带 MUST/SHOULD 语义的规范陈述
 
-### 4. Detection Passes (Token-Efficient Analysis)
+### 4. 检测轮次（强调 token 效率）
 
-Focus on high-signal findings. Limit to 50 findings total; aggregate remainder in overflow summary.
+聚焦高信号问题。最多输出 50 条 findings，其余内容归入 overflow summary。
 
-#### A. Duplication Detection
+#### A. 重复检测
 
-- Identify near-duplicate requirements
-- Mark lower-quality phrasing for consolidation
+- 识别近似重复的 requirements
+- 标记表述质量较低、应合并精炼的内容
 
-#### B. Ambiguity Detection
+#### B. 歧义检测
 
-- Flag vague adjectives (fast, scalable, secure, intuitive, robust) lacking measurable criteria
-- Flag unresolved placeholders (TODO, TKTK, ???, `<placeholder>`, etc.)
+- 标记缺乏可衡量标准的模糊形容词（fast、scalable、secure、intuitive、robust）
+- 标记未解决的占位内容（TODO、TKTK、???、`<placeholder>` 等）
 
-#### C. Underspecification
+#### C. 定义不足检测
 
-- Requirements with verbs but missing object or measurable outcome
-- User stories missing acceptance criteria alignment
-- Tasks referencing files or components not defined in spec/plan
+- 包含动词但缺少对象或可衡量结果的 requirements
+- 与 acceptance criteria 对不齐的 user stories
+- 引用了 spec/plan 中未定义文件或组件的 tasks
 
-#### D. Constitution Alignment
+#### D. Constitution 对齐检查
 
-- Any requirement or plan element conflicting with a MUST principle
-- Missing mandated sections or quality gates from constitution
+- 任何与 MUST 原则冲突的 requirement 或 plan 元素
+- constitution 中强制要求的章节或质量 gate 缺失
 
-#### E. Coverage Gaps
+#### E. 覆盖缺口
 
-- Requirements with zero associated tasks
-- Tasks with no mapped requirement/story
-- Success Criteria requiring buildable work (performance, security, availability) not reflected in tasks
+- 没有关联 tasks 的 requirements
+- 没有映射到 requirement/story 的 tasks
+- 需要可构建工作支撑的 Success Criteria（performance、security、availability）没有在 tasks 中体现
 
-#### F. Inconsistency
+#### F. 不一致检测
 
-- Terminology drift (same concept named differently across files)
-- Data entities referenced in plan but absent in spec (or vice versa)
-- Task ordering contradictions (e.g., integration tasks before foundational setup tasks without dependency note)
-- Conflicting requirements (e.g., one requires Next.js while other specifies Vue)
+- Terminology drift（同一概念在不同文件中名称不一致）
+- plan 中引用了、但 spec 中缺失的数据实体（或反过来）
+- task 排序矛盾（例如 integration tasks 出现在 foundational setup tasks 之前且没有依赖说明）
+- 相互冲突的 requirements（例如一处要求 Next.js，另一处却指定 Vue）
 
-### 5. Severity Assignment
+### 5. 严重级别判定
 
-Use this heuristic to prioritize findings:
+使用以下启发式规则为 findings 排优先级：
 
-- **CRITICAL**: Violates constitution MUST, missing core spec artifact, or requirement with zero coverage that blocks baseline functionality
-- **HIGH**: Duplicate or conflicting requirement, ambiguous security/performance attribute, untestable acceptance criterion
-- **MEDIUM**: Terminology drift, missing non-functional task coverage, underspecified edge case
-- **LOW**: Style/wording improvements, minor redundancy not affecting execution order
+- **CRITICAL**：违反 constitution 的 MUST 原则、核心 spec 产物缺失，或某个零覆盖的 requirement 阻塞了基础功能
+- **HIGH**：重复或冲突的 requirement、含糊的 security/performance 属性、不可测试的 acceptance criterion
+- **MEDIUM**：Terminology drift、非功能性任务覆盖缺失、edge case 定义不足
+- **LOW**：风格/措辞优化、不会影响执行顺序的轻微冗余
 
-### 6. Produce Compact Analysis Report
+### 6. 生成紧凑分析报告
 
-Output a Markdown report (no file writes) with the following structure:
+输出一份 Markdown 报告（不写文件），结构如下：
 
 ## Specification Analysis Report
 
@@ -166,16 +132,16 @@ Output a Markdown report (no file writes) with the following structure:
 
 (Add one row per finding; generate stable IDs prefixed by category initial.)
 
-**Coverage Summary Table:**
+**覆盖摘要表：**
 
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
 
-**Constitution Alignment Issues:** (if any)
+**Constitution 对齐问题：**（如有）
 
-**Unmapped Tasks:** (if any)
+**未映射的 Tasks：**（如有）
 
-**Metrics:**
+**指标：**
 
 - Total Requirements
 - Total Tasks
@@ -184,59 +150,28 @@ Output a Markdown report (no file writes) with the following structure:
 - Duplication Count
 - Critical Issues Count
 
-### 7. Provide Next Actions
+### 7. 给出后续动作
 
-At end of report, output a concise Next Actions block:
+在报告结尾输出一个简洁的“后续动作”区块：
 
 - If CRITICAL issues exist: Recommend resolving before `/speckit.implement`
 - If only LOW/MEDIUM: User may proceed, but provide improvement suggestions
 - Provide explicit command suggestions: e.g., "Run /speckit.specify with refinement", "Run /speckit.plan to adjust architecture", "Manually edit tasks.md to add coverage for 'performance-metrics'"
 
-### 8. Offer Remediation
+### 8. 提供修复建议
 
-Ask the user: "Would you like me to suggest concrete remediation edits for the top N issues?" (Do NOT apply them automatically.)
+询问用户：`Would you like me to suggest concrete remediation edits for the top N issues?`（**不要**自动应用这些修改。）
 
-### 9. Check for extension hooks
+## 操作原则
 
-After reporting, check if `.specify/extensions.yml` exists in the project root.
-- If it exists, read it and look for entries under the `hooks.after_analyze` key
-- If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
-- Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
-- For each remaining hook, do **not** attempt to interpret or evaluate hook `condition` expressions:
-  - If the hook has no `condition` field, or it is null/empty, treat the hook as executable
-  - If the hook defines a non-empty `condition`, skip the hook and leave condition evaluation to the HookExecutor implementation
-- For each executable hook, output the following based on its `optional` flag:
-  - **Optional hook** (`optional: true`):
-    ```
-    ## Extension Hooks
-
-    **Optional Hook**: {extension}
-    Command: `/{command}`
-    Description: {description}
-
-    Prompt: {prompt}
-    To execute: `/{command}`
-    ```
-  - **Mandatory hook** (`optional: false`):
-    ```
-    ## Extension Hooks
-
-    **Automatic Hook**: {extension}
-    Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
-    ```
-- If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
-
-## Operating Principles
-
-### Context Efficiency
+### 上下文效率
 
 - **Minimal high-signal tokens**: Focus on actionable findings, not exhaustive documentation
 - **Progressive disclosure**: Load artifacts incrementally; don't dump all content into analysis
 - **Token-efficient output**: Limit findings table to 50 rows; summarize overflow
 - **Deterministic results**: Rerunning without changes should produce consistent IDs and counts
 
-### Analysis Guidelines
+### 分析指引
 
 - **NEVER modify files** (this is read-only analysis)
 - **NEVER hallucinate missing sections** (if absent, report them accurately)
@@ -244,6 +179,6 @@ After reporting, check if `.specify/extensions.yml` exists in the project root.
 - **Use examples over exhaustive rules** (cite specific instances, not generic patterns)
 - **Report zero issues gracefully** (emit success report with coverage statistics)
 
-## Context
+## 上下文
 
 $ARGUMENTS
