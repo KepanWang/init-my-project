@@ -1,10 +1,17 @@
 # Lessons Learned
 
-在此记录跨 feature 的经验。不要把每条经验都提升到 `AGENTS.md`。
+只记录跨 feature 的经验。默认不进入上下文；只有 `.harness/state.json` 明确要求时才注入。
 
-## 条目模板
+## Harness Status
 
-### YYYY-MM-DD: 经验标题
+<!-- HARNESS:BEGIN lessons-status -->
+- Last promotion: none yet
+- Default injection: off
+<!-- HARNESS:END lessons-status -->
+
+## Lessons
+
+### YYYY-MM-DD: Lesson Title
 
 - Context:
 - Problem:

@@ -2,6 +2,26 @@
 
 在此记录长期有效的仓库决策。
 
+## 2026-05-09: Spec Kit 刷新以最新稳定 release 为落库基线，并只翻译上游增量
+
+- Status: accepted
+- Context: 仓库需要持续跟进线上 Spec Kit 文档与 scaffold 变化，但直接把 vendored 内容绑定到 `main` 会把模板落到 `0.8.8.dev0` 这类未发布版本；同时，本仓库对 vendored 文档做了中文化，若每次全量重译，维护成本高且容易引入额外漂移。
+- Decision: 刷新 Spec Kit 时，先用上游 `main` 侦测是否有新变化，再以最新正式 release 的 `specify init` 产物作为实际落库基线；本地中文化只覆盖上游新增或改动的段落，不主动重写未变化的 vendored 文档。
+- Rationale: 这样既能及时发现 upstream drift，又能让导出结果保持可复现、稳定和易于审计；增量翻译也更适合降低维护成本与 token 消耗。
+- Alternatives considered: 直接跟随 `main` 落库，或每次基于最新 release 对全部 vendored 文档做全量重译。
+- Consequences: 每次刷新都应记录“侦测基线”和“落库基线”，并同步更新 adapter 文档、共享脚本与 `.specify` 元数据；若 upstream 只改内部实现而未改用户可读文档，可只刷新脚本和 metadata。
+- Follow-up: 把“抓取 upstream、生成 scaffold、做官方基线 diff、映射到中文文档并更新元数据”的步骤提炼为仓库内 skill 或维护脚本。
+
+## 2026-05-09: 收敛为 Harness V2 canonical 文档与机器状态
+
+- Status: accepted
+- Context: 真实项目使用表明，旧的 `memory-bank/projectbrief.md`、`product-context.md`、`active-context.md`、`tech-context.md`、`decision-log.md` 很难持续维护，且容易与 `PROJECT.md`、`SESSION_SUMMARY.md`、`DECISIONS.md` 产生重复和漂移。
+- Decision: 新模板默认只保留 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md` 作为 canonical 文档，并引入 `.harness/state.json`、`.harness/intake/discovery.md`、`.harness/pending-review.md` 作为机器状态和门禁入口。`memory-bank` 默认只保留 `lessons-learned.md`。
+- Rationale: 这样可以减少文档冲突，把 durable facts 收敛到少量主档，并让 hooks 与治理脚本拥有清晰、可验证的写入目标。
+- Alternatives considered: 保留完整 memory-bank 并依赖人工维护，或继续把中间状态留在聊天历史中。
+- Consequences: manifests、README、CLI help、workflow wrappers、adapter hooks 和治理脚本都必须同步更新；旧项目首版只提供审计和迁移说明，不自动改写。
+- Follow-up: 为 opencode/codex profile 导出 profile 专属 `docs/tooling/*.md`，并提供 `scripts/audit-bootstrap-drift.sh` 与 `docs/harness-v2-migration.md`。
+
 ## 2026-04-29: 使用 `init-my-project` 作为安装命令
 
 - Status: accepted

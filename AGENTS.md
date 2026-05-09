@@ -17,7 +17,7 @@
 
 ## 模板架构
 
-- 将 `init-files/common/` 视为可复用的跨 agent 项目规则、workflow、memory 模板、文档与校验脚本的来源。
+- 将 `init-files/common/` 视为可复用的跨 agent 项目规则、workflow、harness 状态模板、文档与校验脚本的来源。
 - 将 `init-files/adapters/<tool>/` 视为围绕共享 workflow 的轻量工具适配层。
 - 不要在各 adapter 中复制完整 workflow 逻辑。应先更新 `common/workflows/`，再仅在工具接口确有需要时调整 adapter。
 - 对受支持 profile，若 Spec Kit 脚手架是有意作为静态 bootstrap 内容导出的，可放在 `init-files/adapters/<tool>/` 下。
@@ -46,10 +46,10 @@
 ## Harness Workflow
 
 - 在目标项目中，若存在 `PROJECT.md`、`DECISIONS.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`，先读取它们。
-- 在正式写 spec 前，先用 `/office-hours` 或 `/discovery` 澄清新项目上下文或模糊需求。
-- 把可长期复用的项目上下文写入文档，而不是依赖聊天历史。
+- 在正式写 spec 前，先用 `/discovery` 澄清新项目上下文或模糊需求，并写入 `.harness/intake/discovery.md`。
+- 把可长期复用的项目上下文写入 `PROJECT.md`、`RUNBOOK.md`、`DECISIONS.md` 和 `.harness/state.json`，而不是依赖聊天历史。
 - 工作推进时保持 `TASKS.jsonl` 的任务状态为最新。
-- 每次有意义的工作会话结束时，更新 `SESSION_SUMMARY.md`，记录改动、验证结果与剩余事项。
+- 每次有意义的工作会话结束时，更新 `SESSION_SUMMARY.md`，记录改动、验证结果与剩余事项，并完成 harness closeout。
 - 当新的操作规则成为稳定项目知识时，写入 `AGENTS.md` 或 `RUNBOOK.md`。
 
 ## 会话收尾 Workflow
@@ -89,21 +89,25 @@
 ## 文件地图
 
 - `init-files/common/AGENTS.md`：新项目的 bootstrap agent 运行规则。
+- `init-files/common/.harness/`：新项目的机器状态、accepted discovery intake 和 pending review 队列。
 - `init-files/common/PROJECT.md`：项目上下文模板。
 - `init-files/common/DECISIONS.md`：设计决策记录模板。
 - `init-files/common/TASKS.jsonl`：任务状态机日志模板。
 - `init-files/common/SESSION_SUMMARY.md`：会话交接模板。
 - `init-files/common/RUNBOOK.md`：部署与恢复模板。
-- `init-files/common/memory-bank/`：长期上下文、当前状态、经验与决策 memory 模板。
+- `init-files/common/memory-bank/lessons-learned.md`：跨 feature 经验模板。
 - `init-files/common/workflows/`：可复用 workflow 的事实源。
 - `init-files/common/docs/workflow/`：会导出到目标项目的 workflow 文档。
 - `init-files/adapters/opencode/`：围绕共享 workflow 的 OpenCode 命令适配层。
 - `init-files/adapters/codex/`：Codex agent skills 与 vendored Spec Kit 脚手架。
+- `init-files/adapters/*/docs/tooling/*.md`：按 profile 导出的 IDE 使用指南。
 - `init-files/manifests/`：适合脚本处理的源到目标复制清单。
 - `init-files/profiles/`：面向人的 profile 描述文件。
 - `init-files/experience/`：跨项目经验提炼候选层。
+- `docs/harness-v2-migration.md`：旧项目迁移与审计说明。
 - `init-files/scripts/harvest-experience.py`：供 LM Studio 使用的定时经验提取框架。
 - `init-files/prompts/experience-harvest-system.md`：经验提取脚本使用的 system prompt。
+- `scripts/audit-bootstrap-drift.sh`：审计现有项目与 Harness V2 模板的偏差。
 - `init-my-project`：把选定 bootstrap profile 导出到目标目录；支持使用已安装 bundle 或远程模板仓库作为来源。
 - `scripts/install-bundle.sh`：把当前仓库复制安装到系统 prefix，而不是软链接到当前工作目录。
 - `scripts/package-bundle.sh`：生成可分发到其他服务器的 bundle tar.gz。

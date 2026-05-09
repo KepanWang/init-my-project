@@ -1,103 +1,42 @@
 # RUNBOOK.md
 
-## 目的
+记录可复用的运行、验证、部署、回滚与排障步骤。一次性会话细节不要留在这里。
 
-记录运行、测试、部署、回滚、排障方法。
+## Harness Status
 
-## 常用命令
+<!-- HARNESS:BEGIN runbook-status -->
+- Last promotion: none yet
+- Last sync: never
+- Pending review file: .harness/pending-review.md
+<!-- HARNESS:END runbook-status -->
 
+## Confirmed Commands
+
+<!-- HARNESS:BEGIN commands -->
 - Install:
 - Run locally:
 - Test:
 - Lint:
 - Format:
 - Build:
-- Validate all:
+- Validate all: ./scripts/validate.sh
+<!-- HARNESS:END commands -->
 
-## 本地开发
+## Local Development
 
-- 前置条件:
-- 初始化步骤:
-- 本地 URL:
-- 常见本地故障:
+<!-- HARNESS:BEGIN local-dev -->
+- Prerequisites:
+- Bootstrap steps:
+- Local URLs:
+- Environment setup:
+<!-- HARNESS:END local-dev -->
 
-## 测试
+## Failure Modes
 
-- 单元测试:
-- 集成测试:
-- 端到端测试:
-- 手动 QA:
+<!-- HARNESS:BEGIN failure-modes -->
+- None promoted yet.
+<!-- HARNESS:END failure-modes -->
 
-## 调试
+## Free Notes
 
-- 日志:
-- 调试命令:
-- 有用的 dashboard:
-- 已知故障模式:
-
-## 部署
-
-- 环境:
-- 部署触发方式:
-- 构建产物:
-- 发布步骤:
-- 验证步骤:
-
-## 回滚
-
-- 回滚触发条件:
-- 回滚命令或流程:
-- 回滚后验证:
-
-## 数据 / Migration 流程
-
-- Migration 命令:
-- 备份流程:
-- 恢复流程:
-- 安全检查:
-
-## Incident 记录
-
-- 只记录可复用的 incident 诊断/恢复经验。
-
-## 环境变量
-
-- 名称:
-- 用途:
-- 是否必需:
-- 是否 secret:
-- 配置位置:
-
-## 恢复
-
-- 回滚流程:
-- 数据恢复流程:
-- 紧急联系人或负责方:
-
-## 故障排查
-
-### 服务无法启动
-
-- 检查项:
-- 日志:
-- 常见原因:
-- 修复方法:
-
-### 依赖或基础设施故障
-
-- 检查项:
-- 日志:
-- 常见原因:
-- 修复方法:
-
-## 参考
-
-- Dashboards:
-- Alerts:
-- 外部 runbook:
-
-## 知识提升
-
-- 可复用操作步骤写这里。
-- 一次性排障记录留在 `SESSION_SUMMARY.md`，重复出现再提升。
-- 跨项目经验再进入 `experience/` 候选层。
+记录环境变量、部署流程、回滚要求、incident 经验和其他 durable operational notes。

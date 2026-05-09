@@ -1,32 +1,29 @@
 # AGENTS.md
 
-Spec Kit + exported scaffolding + workflows 管理 AI 开发。
+Harness V2 管理 Spec Kit + exported scaffolding + durable project facts。
+
+## Read Set
+
+默认最多读取 5 个治理工件：`AGENTS.md`、`.harness/state.json`、当前 feature 主文档、`PROJECT.md` 或 `RUNBOOK.md` 摘要、最近一次 `SESSION_SUMMARY.md` 摘要。  
+`memory-bank/lessons-learned.md` 只在 `.harness/state.json` 标记需要经验检索时再读。
 
 ## 事实源优先级
 
-用户指令 > feature `spec.md` > `plan.md` > `tasks.md` > `progress.md`/`handoff.md` > `.specify/memory/constitution.md` > `AGENTS.md` > 项目状态文件 > `memory-bank/` > 工具命令/skill。  
-项目状态文件=`PROJECT.md`/`DECISIONS.md`/`TASKS.jsonl`/`SESSION_SUMMARY.md`。  
-仅用于冲突裁决；按任务渐进读取。无法判断时停止询问。
+用户指令 > 当前 feature `spec.md` > `plan.md` > `tasks.md` > `progress.md`/`handoff.md` > `.specify/memory/constitution.md` > `AGENTS.md` > `.harness/state.json` > `PROJECT.md`/`DECISIONS.md`/`TASKS.jsonl`/`SESSION_SUMMARY.md` > `RUNBOOK.md` > `memory-bank/lessons-learned.md` > 工具命令或 skill。
 
 ## 核心规则
 
-- 无 `spec.md`、`plan.md`、`tasks.md`，不要自主实现非轻量 feature。
-- Discovery / office-hours / 聊天记录只是草稿，不是实现依据。
-- `/plan-prep` 用于在 `/speckit.plan` 前整理技术计划输入。
-- 实现按 `tasks.md`，验证用 `./scripts/validate.sh` 或相关命令。
-- 不要完成一个 task 就停；继续当前范围后续任务，直到完成或触发 stop condition。
-- 不要跳过测试、删除测试、削弱断言。
-- 不要实现 `spec.md` 之外的功能。
-- 长 session、反复失败、阶段切换时执行 `/session-check`，必要时 `/handoff`。
+- 无 `spec.md`、`plan.md`、`tasks.md` 时，不要自主实现非轻量 feature。
+- Discovery 结果必须写入 `.harness/intake/discovery.md`，并通过 `python3 scripts/harness.py ensure-discovery` 同步到 `PROJECT.md`。
+- 实现以 `tasks.md` 为准；验证默认使用 `./scripts/validate.sh`。
+- 自动维护的 Markdown 只改 `HARNESS` 受控区块；自由笔记区留给人工记录。
+- `AGENTS.md` 永不自动改写；稳定规则只能先进入 review/proposal。
+- 不要跳过测试、删除测试、削弱断言，或实现 `spec.md` 之外的功能。
 
-## 按需 workflow
+## Stop Conditions
 
-- 只读当前环节需要的 `workflows/*.md`：discovery、spec-prep、plan-prep、autopilot、session-check、handoff、review、qa、retro、update-memory。
-
-## Stop conditions
-
-新增依赖、改认证/权限/API、破坏性 DB、删数据或 migration、改 secrets、production 部署、超出 spec、同一验证失败 3 次、需业务决策时，停止询问。
+新增依赖、改认证/权限/API、破坏性 DB/migration、改 secrets、production 部署、超出 spec、同一验证失败 3 次、需业务决策时，停止并询问。
 
 ## 完成标准
 
-required tasks 完成；验收满足；validation 通过或说明无法运行；更新 `progress.md`/`handoff.md`；收尾写 `final-report.md`。
+required tasks 完成；验证通过或明确说明无法运行；`progress.md`/`handoff.md`/`SESSION_SUMMARY.md` 已同步；`python3 scripts/harness.py closeout` 已完成。

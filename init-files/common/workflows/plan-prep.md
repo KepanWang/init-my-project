@@ -2,103 +2,55 @@
 
 把 `spec.md` 整理成给 `/speckit.plan` 的技术计划输入。
 
+## Read Set
+
+- 读取当前 `spec.md`。
+- 按需补读 `AGENTS.md`、`.harness/state.json`、`PROJECT.md`、`RUNBOOK.md`、`DECISIONS.md`。
+
 ## 步骤
 
-- 读取当前 feature 的 `spec.md`，必要时补读 `PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、相关代码结构和已有约束。
-- 提炼需求摘要、技术约束、架构方向、数据模型、接口、安全、验证策略、non-goals、风险与 open questions。
-- 不直接写实现代码；只为 `/speckit.plan` 准备更好的计划输入。
-- 输出 `Plan Prep Draft` 和建议的 `/speckit.plan` prompt。
+- 提炼需求摘要、技术约束、架构方向、接口/数据对象、安全边界、验证策略、non-goals、风险和 open questions。
+- 明确 `./scripts/validate.sh` 是否足够，还是需要补充项目专属验证命令。
+- 不直接写实现代码；只为 `/speckit.plan` 准备高质量输入。
+- 如发现 `spec.md` 仍含关键占位或 `NEEDS CLARIFICATION`，先阻止进入 `/speckit.plan`。
 
 ## 输出
 
 ```md
 # Plan Prep Draft
+Current feature: `specs/<feature>`
 
-## 1. 功能
-
-当前 feature：
-
-`specs/<feature>`
-
-## 2. 需求摘要
-
-基于 `spec.md`，本功能需要实现：
-
+Requirements summary:
 - ...
 
-## 3. Technical Constraints
-
-项目已有技术约束：
-
-- Frontend:
-- Backend:
-- Database:
-- Auth:
+Technical constraints:
+- Runtime:
+- Frameworks:
 - Storage:
 - Deployment:
 - Testing:
+- Validate command:
 
-## 4. Architecture Direction
-
-建议采用：
-
+Architecture direction:
 - ...
 
-## 5. Data Model Considerations
-
-需要考虑的数据对象：
-
+Data / interface:
 - ...
 
-## 6. API / Interface Considerations
-
-需要设计的接口：
-
+Security / guardrails:
 - ...
 
-## 7. Permission / Security Considerations
+Validation strategy:
+- Validate all:
+- Focused tests:
+- Extra checks:
 
-权限和安全要求：
-
+Non-goals:
 - ...
 
-## 8. Validation Strategy
-
-实现后需要验证：
-
-- Unit tests:
-- Integration tests:
-- E2E tests:
-- Build:
-- Lint / typecheck:
-
-## 9. Non-Goals
-
-技术方案中不要实现：
-
+Risks / open questions:
 - ...
 
-## 10. 风险与未决问题
-
-进入 `/speckit.plan` 前还需要确认：
-
-- ...
-
-## 11. 建议的 `/speckit.plan` Prompt
-
+Suggested `/speckit.plan` prompt:
 /speckit.plan
-
-请基于当前 feature 的 `spec.md` 制定技术实现计划。
-
-技术约束：
-- ...
-
-实现要求：
-- ...
-
-测试要求：
-- ...
-
-明确不要做：
-- ...
 ```

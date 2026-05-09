@@ -1,3 +1,3 @@
 type: minimal
-description: 仅包含项目核心 memory 与操作规则。
+description: 仅包含 canonical 文档、harness 状态和最小操作规则。
 manifest: manifests/minimal.json

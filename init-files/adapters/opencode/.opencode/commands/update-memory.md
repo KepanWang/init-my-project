@@ -7,9 +7,9 @@ agent: build
 
 修改 `AGENTS.md` 这类高优先级规则文件前先询问。
 
-检查 session summaries、retrospectives、lessons、decisions 和 runbook 候选内容。将每项更新分类为 feature-only、cross-feature lesson、durable decision、operational procedure 或 long-lived collaboration rule。
+检查 session summaries、retrospectives、lessons、decisions、runbook 和 `.harness/pending-review.md` 候选内容。将每项更新分类为 feature-only、cross-feature lesson、durable decision、operational procedure 或 long-lived collaboration rule。
 
-只有在确有依据时才更新对应文件。避免把一次性修复塞进 `AGENTS.md`。
+只有在确有依据时才更新对应文件。该命令只处理 auto-closeout 无法安全分类的 durable facts。
 
 用户请求：
 

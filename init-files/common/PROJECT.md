@@ -1,84 +1,62 @@
 # PROJECT.md
 
-## 状态
+项目/产品/技术总览只保留在这里；不要再把同一事实复制到其他 summary 文档。
 
-- 状态: incomplete
-- 最后更新:
-- 初始化者:
+## Harness Status
 
-## 摘要
+<!-- HARNESS:BEGIN project-status -->
+- Project stage: bootstrap
+- Current feature: none
+- Accepted discovery: no
+- Last sync: never
+<!-- HARNESS:END project-status -->
 
-- 名称:
-- 目的:
-- 主要用户:
-- 结果:
+## Product Snapshot
 
-## 范围
+<!-- HARNESS:BEGIN discovery-summary -->
+- Name:
+- Purpose:
+- Primary users:
+- Outcome:
+- In scope:
+- Out of scope:
+<!-- HARNESS:END discovery-summary -->
 
-### 范围内
+## Technical Context
 
-- 由 `/office-hours`、`/discovery` 或已接受 brief 确认。
-
-### 范围外
-
-- 由 `/office-hours`、`/discovery` 或已接受 brief 确认。
-
-## 技术栈
-
-- 语言/运行时:
+<!-- HARNESS:BEGIN tech-context -->
+- Runtime/language:
 - Frameworks:
-- Database/storage:
 - Package manager:
-- 外部服务:
+- Install command:
+- Run command:
+- Test command:
+- Lint command:
+- Format command:
+- Build command:
+- Validate command: ./scripts/validate.sh
+- External services:
+- Deployment target:
+- Security/guardrails:
+<!-- HARNESS:END tech-context -->
 
-## 仓库结构
+## Current Feature
 
-- 初始 scaffold 或仓库审查后填写。
+<!-- HARNESS:BEGIN feature-status -->
+- Feature id: none
+- Spec path:
+- Plan path:
+- Tasks path:
+- Feature summary:
+- Open questions:
+<!-- HARNESS:END feature-status -->
 
-## 依赖
+## Open Questions
 
-- 外部服务：
-- 数据存储：
-- 队列或 broker：
-- 第三方 SDK：
+<!-- HARNESS:BEGIN open-questions -->
+- None recorded.
+<!-- HARNESS:END open-questions -->
 
-## 入口点
+## Free Notes
 
-- 应用入口：
-- Worker 入口：
-- CLI 入口：
-- 测试入口：
-
-## 常用命令
-
-- Install:
-- Run locally:
-- Test:
-- Lint:
-- Format:
-- Build:
-- Validate all:
-
-## 环境
-
-- 本地：
-- 测试：
-- 预发：
-- 生产：
-
-## 约束
-
-- discovery 后填写所有权边界、合规约束、no-go。
-
-## 未决问题
-
-- 记录 discovery、plan、implementation、review、QA 中未解决的问题。
-
-## 备注
-
-记录项目特有约束、所有权边界、环境注意事项。
-
-## Discovery 来源
-
-- 初始来源：`/office-hours`、`/discovery`、现有文档或 user brief。
-- 确认后替换占位内容。
+记录项目特有背景、仓库结构、所有权边界、合规约束和不会自动同步的补充说明。

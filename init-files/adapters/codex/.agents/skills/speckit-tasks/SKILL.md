@@ -27,7 +27,7 @@ $ARGUMENTS
 
 ## 执行纲要
 
-1. **准备**：在仓库根目录运行 `.specify/scripts/bash/check-prerequisites.sh --json`，并解析 `FEATURE_DIR` 与 `AVAILABLE_DOCS`。所有路径都必须是绝对路径。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
+1. **准备**：在仓库根目录运行 `.specify/scripts/bash/setup-tasks.sh --json`，并解析 `FEATURE_DIR`、`TASKS_TEMPLATE` 和 `AVAILABLE_DOCS`。若返回了 `FEATURE_DIR` 或 `TASKS_TEMPLATE`，它们都必须是绝对路径。`AVAILABLE_DOCS` 表示 `FEATURE_DIR` 下可用的文档名或相对路径，例如 `research.md` 或 `contracts/`。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
 2. **加载设计文档**：从 `FEATURE_DIR` 读取：
    - **必需**：`plan.md`（tech stack、libraries、structure）、`spec.md`（带优先级的 user stories）
    - **可选**：`data-model.md`、`contracts/`、`research.md`、`quickstart.md`
@@ -42,7 +42,7 @@ $ARGUMENTS
    - 生成依赖图，展示 user story 完成顺序
    - 为每个 story 生成并行执行示例
    - 校验任务完整性（每个 story 都具备独立可测试所需的任务）
-4. **生成 tasks.md**：使用 `.specify/templates/tasks-template.md` 作为结构模板，填入：
+4. **生成 tasks.md**：优先使用 `TASKS_TEMPLATE` 指向的模板作为结构来源；如果 `TASKS_TEMPLATE` 为空，则回退到 `.specify/templates/tasks-template.md`。填入：
    - 正确的功能名
    - Phase 1：Setup tasks
    - Phase 2：Foundational tasks

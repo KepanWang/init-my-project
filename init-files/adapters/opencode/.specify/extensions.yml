@@ -11,6 +11,13 @@ hooks:
     description: Initialize Git repository before constitution setup
     condition: null
   before_specify:
+  - extension: harness
+    command: speckit.harness.ensure.discovery
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.ensure.discovery?
+    description: Synchronize accepted discovery before specification
+    condition: null
   - extension: git
     command: speckit.git.feature
     enabled: true
@@ -27,6 +34,13 @@ hooks:
     description: Auto-commit before spec clarification
     condition: null
   before_plan:
+  - extension: harness
+    command: speckit.harness.ensure.spec
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.ensure.spec?
+    description: Ensure spec state is ready before planning
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -35,6 +49,13 @@ hooks:
     description: Auto-commit before implementation planning
     condition: null
   before_tasks:
+  - extension: harness
+    command: speckit.harness.ensure.plan
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.ensure.plan?
+    description: Ensure plan state is ready before task generation
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -43,6 +64,13 @@ hooks:
     description: Auto-commit before task generation
     condition: null
   before_implement:
+  - extension: harness
+    command: speckit.harness.ensure.tasks
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.ensure.tasks?
+    description: Ensure active queue and validation are ready before implementation
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -75,6 +103,13 @@ hooks:
     description: Auto-commit before tasks-to-issues conversion
     condition: null
   after_constitution:
+  - extension: harness
+    command: speckit.harness.init
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.init?
+    description: Initialize harness state after constitution update
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -83,6 +118,13 @@ hooks:
     description: Auto-commit after constitution update
     condition: null
   after_specify:
+  - extension: harness
+    command: speckit.harness.sync.spec
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.sync.spec?
+    description: Synchronize feature state after specification
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -91,6 +133,13 @@ hooks:
     description: Auto-commit after specification
     condition: null
   after_clarify:
+  - extension: harness
+    command: speckit.harness.sync.spec
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.sync.spec?
+    description: Synchronize feature state after clarification
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -99,6 +148,13 @@ hooks:
     description: Auto-commit after spec clarification
     condition: null
   after_plan:
+  - extension: harness
+    command: speckit.harness.sync.plan
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.sync.plan?
+    description: Synchronize technical context after planning
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -107,6 +163,13 @@ hooks:
     description: Auto-commit after implementation planning
     condition: null
   after_tasks:
+  - extension: harness
+    command: speckit.harness.sync.tasks
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.sync.tasks?
+    description: Synchronize active queue after task generation
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true
@@ -115,6 +178,13 @@ hooks:
     description: Auto-commit after task generation
     condition: null
   after_implement:
+  - extension: harness
+    command: speckit.harness.closeout
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.closeout?
+    description: Run automatic closeout after implementation
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true

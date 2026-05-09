@@ -6,6 +6,18 @@
 
 ## 本次变更
 
+- 已将 vendored Spec Kit 的落库基线从 `0.8.4` 刷新到 `0.8.7`，并按上游增量更新 `codex` / `opencode` 两套预构建 scaffold。
+- 已把 `speckit-implement` 中新增的 constitution 读取要求翻译回本地预构建文档，使 implementation 阶段会显式读取 `.specify/memory/constitution.md`。
+- 已把 `speckit-tasks` 中新增的 `setup-tasks.sh --json` / `TASKS_TEMPLATE` 解析逻辑翻译回本地预构建文档，使任务生成阶段对齐上游模板解析流程。
+- 已为 `init-files/adapters/codex/.specify/scripts/bash/` 与 `init-files/adapters/opencode/.specify/scripts/bash/` 新增官方 `setup-tasks.sh`，并将两套 `.specify` 的 `init-options.json`、`integration.json`、integration manifests、`workflow-registry.json` 刷新到 `0.8.7`。
+- 已将 bootstrap 模板收敛为 Harness V2：默认 canonical 文档只保留 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`，并新增 `.harness/state.json`、`.harness/intake/discovery.md`、`.harness/pending-review.md`。
+- 已从默认导出中移除旧的 `memory-bank/projectbrief.md`、`product-context.md`、`active-context.md`、`tech-context.md`、`decision-log.md`，只保留 `memory-bank/lessons-learned.md`。
+- 已新增 `init-files/common/scripts/harness.py` 与 `init-files/common/scripts/validate-governance.sh`，用于 state sync、治理门禁、managed block hash 校验和自动 closeout。
+- 已重写 common 的 `AGENTS.md`、`PROJECT.md`、`RUNBOOK.md`、`SESSION_SUMMARY.md`、`TASKS.jsonl`、`DECISIONS.md`、`workflows/discovery.md`、`workflows/plan-prep.md`、`workflows/autopilot.md`、`workflows/update-memory.md` 和 `docs/workflow/source-of-truth.md`，把语义切到 Harness V2。
+- 已为 `opencode` 与 `codex` adapter 增加 `.specify/extensions/harness/`，并把 `before_specify / before_plan / before_tasks / before_implement` 与对应的 after hooks 接入自动门禁和自动同步。
+- 已新增 profile 专属 `docs/tooling/opencode.md` 与 `docs/tooling/codex.md`，并确保 manifests 只导出当前 profile 对应的一份使用指南。
+- 已更新 `README.md`、`init-my-project -h`、profiles、根目录 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`，让 profile 选择、Codex 显式导出要求、Harness V2 语义和迁移路径保持一致。
+- 已新增 `docs/harness-v2-migration.md` 与 `scripts/audit-bootstrap-drift.sh`，首版只提供旧项目审计和迁移说明，不做自动改写。
 - 已将 `garrytan/gstack` 的 `office-hours` skill 安装到 `~/.config/opencode/skills/office-hours`。
 - 已将 bootstrap 模板从扁平 `init-files/` 迁移到 `init-files/common/`。
 - 已新增 memory-bank 模板、可复用 workflows、workflow 文档、校验脚本占位、OpenCode command adapters、Codex skill adapters、profiles 与 manifests。
@@ -41,6 +53,34 @@
 
 ## 验证
 
+- Passing: `bash -n init-files/adapters/codex/.specify/scripts/bash/setup-tasks.sh`
+- Passing: `bash -n init-files/adapters/opencode/.specify/scripts/bash/setup-tasks.sh`
+- Passing: `python3` 解析更新后的 Spec Kit metadata JSON（`init-options.json`、`integration.json`、integration manifests、`workflow-registry.json`）全部通过。
+- Passing: `shasum -a 256 init-files/adapters/{codex,opencode}/.specify/scripts/bash/setup-tasks.sh`，两份新脚本均为 `e8d050c63c5afb664a8b671b0b0155513fb9cab0567b335e16b9eb035482aad2`。
+- Passing: 新增的两份 `setup-tasks.sh` 与上游 `Spec Kit v0.8.7` 生成结果逐字一致。
+- Passing: `python3 -m py_compile init-files/common/scripts/harness.py`
+- Passing: `bash -n init-my-project`
+- Passing: `./init-my-project /tmp/init-v2-opencode opencode --local-source . --no-git-init`
+- Passing: `./init-my-project /tmp/init-v2-codex codex --local-source . --no-git-init`
+- Passing: `./init-my-project /tmp/init-v2-opencode-full opencode-full --local-source . --no-git-init`
+- Passing: `./init-my-project /tmp/init-v2-codex-full codex-full --local-source . --no-git-init`
+- Passing: `./init-my-project /tmp/init-v2-minimal minimal --local-source . --no-git-init`
+- Passing: `cd /tmp/init-v2-opencode && python3 scripts/harness.py init && ./scripts/validate.sh`
+- Passing: `cd /tmp/init-v2-codex && python3 scripts/harness.py init && ./scripts/validate.sh`
+- Passing: `cd /tmp/init-v2-minimal && python3 scripts/harness.py init && python3 scripts/harness.py validate-governance`
+- Passing: `./scripts/audit-bootstrap-drift.sh /tmp/init-v2-opencode`
+- Passing: `./init-my-project /tmp/init-v2-common common --local-source . --no-git-init && cd /tmp/init-v2-common && python3 scripts/harness.py init && ./scripts/validate.sh`
+- Passing: `./scripts/install-bundle.sh --prefix /tmp/init-v2-bundle-prefix`
+- Passing: `/tmp/init-v2-bundle-prefix/bin/init-my-project --help`
+- Passing: `/tmp/init-v2-bundle-prefix/bin/init-my-project /tmp/init-v2-installed-default --no-git-init && cd /tmp/init-v2-installed-default && python3 scripts/harness.py init && ./scripts/validate.sh`
+- Passing: `./scripts/package-bundle.sh --output /tmp/init-v2-dist/init-my-project-bundle.tar.gz`
+- Passing: `/tmp/init-v2-dist/install-from-tarball.sh --prefix /tmp/init-v2-tar-prefix`
+- Passing: `/tmp/init-v2-tar-prefix/bin/init-my-project --help`
+- Passing: `/tmp/init-v2-tar-prefix/bin/init-my-project /tmp/init-v2-installed-codex codex --no-git-init && cd /tmp/init-v2-installed-codex && python3 scripts/harness.py init && ./scripts/validate.sh`
+- Passing: `./scripts/audit-bootstrap-drift.sh /tmp/init-v2-installed-codex`
+- Passing: 在 `/tmp/init-v2-opencode-state` 中手工喂入 accepted discovery + spec + plan + tasks 后，`ensure-discovery -> sync-spec -> ensure-spec -> sync-plan -> ensure-plan -> sync-tasks -> ensure-tasks -> closeout -> validate-governance` 正向链路跑通。
+- Passing: 在 `/tmp/init-v2-opencode-gate` 中直接运行 `python3 scripts/harness.py ensure-discovery`，会因缺少 `Name/Purpose/Primary users/Outcome/In scope/Out of scope` 被硬阻断。
+- Passing: 在 `/tmp/init-v2-opencode-state` 中故意手改 `PROJECT.md` managed block 后，`python3 scripts/harness.py validate-governance` 会报 drift 并失败。
 - Passing: `bash -n init-my-project`
 - Passing: `init-my-project /tmp/init-my-project-minimal-test minimal --dry-run --no-git-init`
 - Passing: `init-my-project /tmp/init-my-project-opencode-test opencode --dry-run --no-git-init`
@@ -74,6 +114,8 @@
 ## 当前状态
 
 - 该仓库现已是通用项目基础生成器，而不再是扁平的仅 OpenCode bootstrap。
+- 当前默认导出语义已从“建议型 scaffold”切到“少量 canonical 文档 + `.harness` 机器状态 + hook 驱动门禁”。
+- 直接导出、bundle copy-install、tarball 安装，以及安装后的实际导出链路都已通过 Harness V2 验收。
 - 旧的拼写错误可执行文件已被安装命令 `init-my-project` 取代。
 
 ## 未决问题
@@ -82,6 +124,8 @@
 
 ## 下一步
 
+- 把本次“抓上游 -> 对比官方基线 -> 仅翻译增量 -> 刷新 vendored scaffold”的流程提炼为仓库内可复用的 skill 或维护脚本。
+- 用一个真实旧项目做一轮 Harness V2 手工迁移演练，确认 `docs/harness-v2-migration.md` 和 `scripts/audit-bootstrap-drift.sh` 已足够支撑升级。
 - 继续清理 vendored scaffold 和 adapter 包中的英文用户可读文本，并补一轮所有 profile 的完整本地化验收。
 - 视需要补一个 bundle 安装说明，覆盖其他服务器上的解压路径与 PATH 配置。
 

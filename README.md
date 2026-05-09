@@ -18,7 +18,18 @@
 1. 从仓库内容直接导出项目模板
 2. 从仓库提供的安装文件安装 `init-my-project` 系统命令
 
-## 命令执行方式
+## Harness V2 导出结果
+
+新模板默认导出的是一套状态机式 harness，而不只是文档脚手架：
+
+- canonical 文档只保留 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`
+- 机器状态统一写入 `.harness/state.json`
+- accepted discovery 统一写入 `.harness/intake/discovery.md`
+- 只保留 `memory-bank/lessons-learned.md`，不再默认导出旧的 projectbrief / active-context / tech-context / decision-log
+- `scripts/harness.py` 和 `scripts/validate-governance.sh` 负责 state sync、治理门禁和 closeout 校验
+- profile 专属 IDE 使用指南只导出一份，并放在 `docs/tooling/`
+
+## 命令与 Profile
 
 主命令的调用方式保持不变：
 
@@ -30,6 +41,7 @@ init-my-project <target> [profile] [options]
 - 第一个位置参数是目标目录，必填。
 - 第二个位置参数是 profile，可选，默认 `opencode`。
 - 常用 profile：`minimal`、`common`、`opencode`、`codex`、`opencode-full`、`codex-full`。
+- 如果你的实际工作环境是 Codex App 或 Codex CLI，必须显式使用 `codex` 或 `codex-full`；默认 profile 不会自动切换。
 - 现有参数语义保持不变；bundle 安装只改变安装方式，不改变 CLI 参数。
 
 常用选项：
@@ -53,6 +65,12 @@ cd init-my-project
 
 ```bash
 ./init-my-project /path/to/target opencode --local-source . --dry-run --no-git-init
+```
+
+如果目标环境是 Codex：
+
+```bash
+./init-my-project /path/to/target codex --local-source . --no-git-init
 ```
 
 ### B. 已安装系统命令时，强制从仓库拉取最新模板再导出

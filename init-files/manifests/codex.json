@@ -1,6 +1,6 @@
 {
   "name": "codex",
-  "description": "通用项目框架，加上 vendored Codex Spec Kit scaffold 与 skills。",
+  "description": "Harness V2 通用项目框架，加上 vendored Codex Spec Kit scaffold、skills 和 Codex 使用指南。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -8,17 +8,21 @@
     {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
     {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
     {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"},
-    {"src": "common/memory-bank", "dest": "memory-bank"},
+    {"src": "common/.harness", "dest": ".harness"},
+    {"src": "common/memory-bank/lessons-learned.md", "dest": "memory-bank/lessons-learned.md"},
     {"src": "common/workflows", "dest": "workflows"},
     {"src": "common/docs/workflow", "dest": "docs/workflow"},
+    {"src": "common/scripts/harness.py", "dest": "scripts/harness.py"},
     {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
+    {"src": "common/scripts/validate-governance.sh", "dest": "scripts/validate-governance.sh"},
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
+    {"src": "adapters/codex/docs/tooling/codex.md", "dest": "docs/tooling/codex.md"},
     {"src": "adapters/codex/.specify", "dest": ".specify"},
     {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
-    "使用 Codex tooling 打开项目。",
-    "先阅读 AGENTS.md 和 PROJECT.md。",
+    "在 Codex 环境中显式选择 codex profile 打开项目。",
+    "先阅读 AGENTS.md、PROJECT.md 和 .harness/state.json；需要交互说明时再读 docs/tooling/codex.md。",
     "使用 discovery 澄清项目上下文和第一批需求。",
     "把 Codex skills 作为 workflows/ 的轻量 wrapper 使用，包括在 /speckit.plan 前先用 plan-prep。"
   ]

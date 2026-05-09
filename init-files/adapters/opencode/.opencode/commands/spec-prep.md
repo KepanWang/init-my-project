@@ -7,7 +7,7 @@ agent: plan
 
 只使用最终决策，明确保留 open questions。
 
-读取最新 discovery draft 或用户提供的需求。删除 brainstorming、重复讨论和未解决备选方案。保留已确认的决策、requirements、business rules、non-goals、acceptance criteria 和 open questions。
+优先读取 `.harness/intake/discovery.md`、`PROJECT.md` 和用户提供的需求。删除 brainstorming、重复讨论和未解决备选方案。保留已确认的决策、requirements、business rules、non-goals、acceptance criteria 和 open questions。
 
 输出适用于 `/speckit.specify` 或等效 specification 流程的 `Spec Prompt`。
 

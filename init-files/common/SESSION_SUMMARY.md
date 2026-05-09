@@ -2,48 +2,37 @@
 
 每次重要会话结束更新。项目级摘要写这里；feature 续接写 `specs/<feature>/handoff.md`。
 
-## 最后更新
+## Harness Status
 
-- 尚未更新。
+<!-- HARNESS:BEGIN summary-status -->
+- Last update: never
+- Project stage: bootstrap
+- Current feature: none
+- Closeout status: pending first session
+<!-- HARNESS:END summary-status -->
 
-## 收尾清单
+## Verification
 
-- `SESSION_SUMMARY.md` updated
-- `TASKS.jsonl` synchronized
-- 若形成长期决策，则更新 `DECISIONS.md`
-- 若获得可复用运维知识，则更新 `RUNBOOK.md`
-- 若长期上下文或经验变化，则更新 `memory-bank/`
-
-## 本次变更
-
-- 尚无记录。
-
-## 验证
-
+<!-- HARNESS:BEGIN verification -->
 - Passing:
 - Failing:
 - Not run:
+<!-- HARNESS:END verification -->
 
-## 当前状态
+## Next Step
 
-- 尚未总结项目状态。
+<!-- HARNESS:BEGIN next-step -->
+- Clarify project context with discovery, then sync `PROJECT.md`.
+<!-- HARNESS:END next-step -->
 
-## 未决问题
+## Durable Promotions
 
-- 尚无未决问题。
+<!-- HARNESS:BEGIN promotions -->
+- Decisions: no durable promotion
+- Runbook: no durable promotion
+- Lessons: no durable promotion
+<!-- HARNESS:END promotions -->
 
-## 下一步
+## Free Notes
 
-- 运行 `/office-hours` 或 `/discovery` 澄清项目上下文和第一个需求。
-
-## 下次会话优先阅读文件
-
-- `AGENTS.md`
-- `PROJECT.md`
-- `DECISIONS.md`
-- `TASKS.jsonl`
-- `SESSION_SUMMARY.md`
-
-## 风险
-
-- 记录已知 bug、follow-up、待确认决策。
+记录本次变更、当前状态、风险、未决问题和建议优先阅读文件。

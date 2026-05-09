@@ -8,8 +8,8 @@
 
 ## Principles
 
-1. Source of truth first：先读 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`；feature 以 `specs/<feature>/` 为准。
-2. Discovery before spec：需求不清先 `/office-hours` 或 `/discovery`；用 `/spec-prep` 生成给 `/speckit.specify` 的 prompt。
+1. Source of truth first：先读 `AGENTS.md`、`.harness/state.json`、`PROJECT.md`、`DECISIONS.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`；feature 以 `specs/<feature>/` 为准。
+2. Discovery before spec：需求不清先 `/discovery`；accepted discovery 先落到 `.harness/intake/discovery.md`，再用 `/spec-prep` 生成给 `/speckit.specify` 的 prompt。
 3. Small correct changes：优先小而正确，避免无依据抽象、重写和兼容层。
 4. Validation is delivery：真实命令写入 `PROJECT.md`、`RUNBOOK.md`、`scripts/validate.sh`；完成前尽量验证。
 5. Safety gates：密钥、破坏性操作、生产部署、不可逆迁移、凭证变更、产品歧义都需确认。

@@ -1,66 +1,22 @@
 # Discovery Workflow
 
-需求或项目上下文不清时使用。默认只产出 draft；除非用户要求，不改文件。
+需求或项目上下文不清时使用。该流程默认 write-through，而不是只输出 draft。
+
+## Read Set
+
+- 最多读取：`AGENTS.md`、`.harness/state.json`、`PROJECT.md`、`DECISIONS.md`、`SESSION_SUMMARY.md`。
 
 ## 步骤
 
-- 读取相关事实源。
-- 澄清：目标、用户、结果、场景、范围、non-goals、验收标准。
-- 记录：关键流程、业务规则、边界、风险、技术栈、命令、外部依赖、部署、安全/凭证/数据规则、no-go、agent 偏好。
-- 区分已确认事实和假设。
-- 输出 `Requirement Discovery Draft`，并判断是否可进入 `/spec-prep`。
+- 澄清目标、用户、结果、范围内、范围外、命令、技术栈、外部依赖、安全边界和 open questions。
+- 把已接受事实写入 `.harness/intake/discovery.md` 的 `discovery-intake` 受控区块。
+- 运行 `python3 scripts/harness.py ensure-discovery`，把 accepted discovery 同步到 `PROJECT.md` 和 `RUNBOOK.md`。
+- 若 `Name`、`Purpose`、`Primary users`、`Outcome`、`In scope`、`Out of scope` 仍缺失，则停止并列出 blockers。
+- 只有 accepted discovery 完成后，才进入 `/spec-prep` 或 `/speckit.specify`。
 
 ## 输出
 
-```md
-# Requirement Discovery Draft
-
-## 问题
-
-## 用户
-
-## 目标
-
-## 用户场景
-
-## 功能需求
-
-## 技术上下文
-
-- Runtime/language:
-- Frameworks:
-- Package manager:
-- Entry points:
-- Install command:
-- Dev command:
-- Test command:
-- Lint command:
-- Format command:
-- Build command:
-- External services/data stores/APIs:
-- Deployment target:
-- Environment gaps:
-
-## 业务规则
-
-## 安全与 Guardrails
-
-- Data/credential handling:
-- No-go areas:
-- Agent preferences:
-
-## 边界情况
-
-## Non-Goals
-
-## 验收标准
-
-## 初始任务或里程碑
-
-## 未决问题
-
-## 是否可进入 Spec
-
-- Yes/No:
-- 原因:
-```
+- `.harness/intake/discovery.md` updated
+- `PROJECT.md` and `RUNBOOK.md` synchronized
+- Ready for spec: yes/no
+- Missing fields or blockers: ...

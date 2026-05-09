@@ -29,88 +29,35 @@ usage() {
   local script_name
   script_name="$(basename "$0")"
   printf '%s\n' \
-    '推荐项目流程：' \
-    '' \
-    '阶段 1：项目级初始化' \
+    'Harness V2 导出语义：' \
     '' \
     '  init-my-project <target> [profile]' \
-    '    # 作用：导出项目基础文件和 vendored 工具脚手架，并按需初始化 git。' \
-    '    # 产出：AGENTS.md、PROJECT.md、workflows/、adapters，以及 profile 对应的 .specify/.opencode/.agents 文件。' \
-    '    ↓' \
-    '  /speckit.constitution Please initialize project principles based on docs/workflow/constitution-seed.md.' \
-    '    # 作用：在编写 feature 级需求前，先初始化项目原则。' \
-    '    # 产出：.specify/ 下的 Spec Kit constitution 文件；这些文件由 Spec Kit 根据 docs/workflow/constitution-seed.md 生成。' \
+    '    # 作用：导出 canonical 文档、.harness 状态、workflows、adapter scaffold，以及 profile 对应的 IDE 使用指南。' \
+    '    # 默认 profile：opencode。若工作环境是 Codex App / CLI，必须显式使用 codex 或 codex-full。' \
     '' \
-    '阶段 2：单个需求开发' \
+    '状态机阶段：' \
+    '    ↓' \
+    '  constitution' \
+    '    # 作用：初始化项目原则；after_constitution hook 会建立 .harness/state.json 与 managed blocks。' \
     '' \
-    '  [optional] /office-hours or /discovery' \
-    '    # 作用：在写 spec 前，对想法做压力测试、澄清项目上下文，并把模糊需求收敛成具体范围。' \
-    '    # 产出：来自 office-hours 的产品/设计方向，或包含用户、workflow、技术上下文、guardrails、里程碑和验收标准的 Requirement Discovery Draft。' \
-    '    ↓' \
-    '  /spec-prep' \
-    '    # 作用：把 discovery 笔记整理成适合 Spec Kit 或其他 spec 流程使用的干净 prompt。' \
-    '    # 产出：包含 requirements、acceptance criteria、non-goals 和 open questions 的 Spec Prompt。' \
-    '    ↓' \
-    '  /speckit.specify  (from Spec Kit)' \
-    '    # 作用：根据 Spec Prompt 生成正式的 feature 规格说明。' \
-    '    # 产出：specs/<feature>/spec.md。' \
-    '    ↓' \
-    '  /speckit.clarify  (from Spec Kit)' \
-    '    # 作用：在规划前消除 feature spec 中的歧义。' \
-    '    # 产出：澄清后的 spec，以及记录下来的答案和 open questions。' \
-    '    ↓' \
-    '  /plan-prep' \
-    '    # 作用：在 `/speckit.plan` 之前，把 `spec.md` 整理成更好的规划输入。' \
-    '    # 产出：包含 constraints、架构方向、验证策略、风险和建议 `/speckit.plan` prompt 的 Plan Prep Draft。' \
-    '    ↓' \
-    '  /speckit.plan  (from Spec Kit)' \
-    '    # 作用：把 spec 转成实现方案。' \
-    '    # 产出：specs/<feature>/plan.md。' \
-    '    ↓' \
-    '  /speckit.analyze  (from Spec Kit)' \
-    '    # 作用：检查 spec/plan 中的缺口、冲突和缺失决策。' \
-    '    # 产出：在生成任务前需要修复的分析结论。' \
-    '    ↓' \
-    '  /speckit.tasks  (from Spec Kit)' \
-    '    # 作用：把已批准的计划拆成可执行实现任务。' \
-    '    # 产出：specs/<feature>/tasks.md。' \
-    '    ↓' \
-    '  /autopilot' \
-    '    # 作用：按 inspect → implement → validate → document 循环执行任务。' \
-    '    # 产出：代码变更、验证结果、任务/进度更新，以及可能存在的 blocker。' \
+    '  discovery -> spec-prep -> specify -> clarify -> plan-prep -> plan -> tasks -> autopilot' \
+    '    # 作用：按 Spec Kit 主线细化需求并执行实现。' \
+    '    # 门禁：before_specify / before_plan / before_tasks / before_implement 都会自动检查 harness state。' \
+    '    # 自动同步：after_specify / after_plan / after_tasks / after_implement 会自动同步 durable facts 和 closeout。' \
     '' \
-    '阶段 3：执行、交接、评审与沉淀' \
+    '关键导出结果：' \
+    '  - canonical facts：AGENTS.md、PROJECT.md、DECISIONS.md、RUNBOOK.md、TASKS.jsonl、SESSION_SUMMARY.md' \
+    '  - machine state：.harness/state.json、.harness/intake/discovery.md、.harness/pending-review.md' \
+    '  - validation：scripts/harness.py、scripts/validate-governance.sh、scripts/validate.sh' \
+    '  - tooling guide：docs/tooling/opencode.md 或 docs/tooling/codex.md（二选一）' \
     '' \
-    '  Implement → test → fix → verify → document' \
-    '    # 作用：执行任务循环，并保持 source-of-truth 文件最新。' \
-    '    # 产出：可工作的变更、验证证据、更新后的进度/任务状态，以及记录下来的风险。' \
-    '    ↓' \
-    '  /session-check' \
-    '    # 作用：判断当前 session 是否还能安全继续。' \
-    '    # 产出：continue、handoff-recommended、handoff-required 或 blocked。' \
-    '    ↓' \
-    '  如有需要：/handoff → 新 session 继续' \
-    '    # 作用：在切换 session 前，或上下文退化后，保留关键信息。' \
-    '    # 产出：包含 next step、status、decisions 和 failed attempts 的 specs/<feature>/handoff.md。' \
-    '    ↓' \
-    '  /review' \
-    '    # 作用：发现正确性、回归、安全性和可维护性问题。' \
-    '    # 产出：带 critical/major/minor findings 和建议结论的 Review Report。' \
-    '    ↓' \
-    '  /qa' \
-    '    # 作用：验证用户场景和验收标准。' \
-    '    # 产出：包含测试结果、发现问题、未测试区域和发布准备度的 QA Report。' \
-    '    ↓' \
-    '  /retro' \
-    '    # 作用：对已完成的 feature 或里程碑做复盘。' \
-    '    # 产出：记录 what worked、what failed、surprises 和 follow-up tasks 的 retrospective。' \
-    '    ↓' \
-    '  /update-memory' \
-    '    # 作用：把可长期复用的决策、经验和运维步骤提升到合适文件。' \
-    '    # 产出：在合理时更新 memory-bank、DECISIONS.md、RUNBOOK.md 或 AGENTS.md。' \
+    '推荐使用要点：' \
+    '  - accepted discovery 必须写入 .harness/intake/discovery.md，再进入 /speckit.specify。' \
+    '  - PROJECT.md / RUNBOOK.md / SESSION_SUMMARY.md 的 HARNESS 区块由 hook 与 scripts/harness.py 维护。' \
+    '  - memory-bank 默认只保留 lessons-learned.md。' \
     '' \
     "用法：${script_name} <target-directory> [profile] [options]" \
-    '' \
+    '    ↓' \
     '把 init-files/ 中的项目基础 profile 导出到目标目录。' \
     '第一个位置参数是必填的目标路径；当前目录请使用 `.`。' \
     '第二个位置参数是 profile，默认值为 `opencode`。' \
@@ -123,8 +70,8 @@ usage() {
     '选项：' \
     '  --type TYPE        显式指定导出 profile；会覆盖位置参数中的 profile' \
     '                     可选值：minimal、common、opencode、codex、opencode-full、codex-full' \
-    '                     opencode 包含 common workflows 和 OpenCode commands' \
-    '                     opencode-full 额外包含预览部署脚本占位' \
+    '                     默认仍是 opencode；Codex App / CLI 请显式选择 codex 或 codex-full' \
+    '                     opencode/codex 导出各自唯一的 docs/tooling 指南，不会同时导出两份' \
     '  --target DIR       目标目录' \
     "  --repo URL         要 clone 的模板仓库（默认：${DEFAULT_TEMPLATE_REPO}）" \
     "  --ref REF          模板仓库使用的分支、tag 或 commit（默认：${DEFAULT_TEMPLATE_REF}）" \

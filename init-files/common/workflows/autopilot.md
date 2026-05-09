@@ -4,13 +4,14 @@
 
 ## 循环
 
-1. 读 source of truth：`AGENTS.md`、`PROJECT.md`、当前 `specs/<feature>/`、`TASKS.jsonl`、必要的 memory。
+1. 先读最小治理集：`AGENTS.md`、`.harness/state.json`、当前 `specs/<feature>/`、`TASKS.jsonl`，必要时再补读 `PROJECT.md` 或 `RUNBOOK.md`。
 2. 选下一个最小任务。
 3. 做最小正确改动。
 4. 运行 `scripts/validate.sh` 或已记录命令。
 5. 能修就修；不能修就记录 blocker。
-6. 更新 `progress.md`、`handoff.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md` 中相关状态。
-7. 必要时运行 `/session-check`。
+6. 更新 `progress.md`、`handoff.md`、`TASKS.jsonl` 和 `SESSION_SUMMARY.md` 的相关状态。
+7. 结束本轮实现前执行 `python3 scripts/harness.py closeout`，让 durable facts 和 gate 状态自动收尾。
+8. 必要时运行 `/session-check`。
 
 ## 停止
 

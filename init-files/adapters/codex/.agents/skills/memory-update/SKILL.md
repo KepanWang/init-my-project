@@ -13,6 +13,6 @@ metadata:
 
 遵循 `workflows/update-memory.md`。避免让 `AGENTS.md` 膨胀；只提升稳定、长期有效的协作规则。
 
-检查 session summaries、retrospectives、lessons、decisions 和 runbook 候选内容。将每项更新分类为 feature-only、cross-feature lesson、durable decision、operational procedure 或 long-lived collaboration rule。
+检查 session summaries、retrospectives、lessons、decisions、runbook 和 `.harness/pending-review.md` 候选内容。将每项更新分类为 feature-only、cross-feature lesson、durable decision、operational procedure 或 long-lived collaboration rule。
 
-只有在确有依据时才更新对应文件。修改 `AGENTS.md` 这类高优先级规则文件前先询问。
+只有在确有依据时才更新对应文件。该 skill 只处理 auto-closeout 无法安全分类的 durable facts；修改 `AGENTS.md` 这类高优先级规则文件前先询问。

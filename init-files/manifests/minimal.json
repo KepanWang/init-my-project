@@ -1,17 +1,21 @@
 {
   "name": "minimal",
-  "description": "仅包含项目核心 memory 与操作规则。",
+  "description": "仅包含 canonical 文档、harness 状态和最小操作规则。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
     {"src": "common/DECISIONS.md", "dest": "DECISIONS.md"},
     {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
     {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
-    {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"}
+    {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"},
+    {"src": "common/.harness", "dest": ".harness"},
+    {"src": "common/memory-bank/lessons-learned.md", "dest": "memory-bank/lessons-learned.md"},
+    {"src": "common/scripts/harness.py", "dest": "scripts/harness.py"},
+    {"src": "common/scripts/validate-governance.sh", "dest": "scripts/validate-governance.sh"}
   ],
   "next_steps": [
-    "先阅读 AGENTS.md 和 PROJECT.md。",
-    "使用 /discovery 澄清项目上下文和第一批需求。",
+    "先阅读 AGENTS.md、PROJECT.md 和 .harness/state.json。",
+    "使用 discovery workflow 形成 accepted discovery，并同步到 PROJECT.md。",
     "把占位命令替换为真实项目命令。"
   ]
 }

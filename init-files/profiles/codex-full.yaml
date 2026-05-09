@@ -1,4 +1,4 @@
 type: codex-full
-description: Codex profile，加上预览部署占位内容。
+description: Codex Harness V2 profile，加上预览部署占位内容。Codex 用户必须显式选择此 profile。
 manifest: manifests/codex-full.json
 full: true

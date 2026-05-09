@@ -85,6 +85,7 @@ $ARGUMENTS
    - **如果存在**：读取 `data-model.md`，获取 entities 和 relationships
    - **如果存在**：读取 `contracts/`，获取 API 规格与测试要求
    - **如果存在**：读取 `research.md`，获取技术决策与约束
+   - **如果存在**：读取 `.specify/memory/constitution.md`，获取 governance constraints
    - **如果存在**：读取 `quickstart.md`，获取集成场景
 
 4. **项目准备校验**：

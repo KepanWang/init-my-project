@@ -86,12 +86,13 @@ $ARGUMENTS
      - 自动继续执行第 3 步
 
 3. 加载并分析 implementation 上下文：
-   - **REQUIRED**: Read tasks.md for the complete task list and execution plan
-   - **REQUIRED**: Read plan.md for tech stack, architecture, and file structure
-   - **IF EXISTS**: Read data-model.md for entities and relationships
-   - **IF EXISTS**: Read contracts/ for API specifications and test requirements
-   - **IF EXISTS**: Read research.md for technical decisions and constraints
-   - **IF EXISTS**: Read quickstart.md for integration scenarios
+   - **必需**：读取 `tasks.md`，获取完整任务列表和执行计划
+   - **必需**：读取 `plan.md`，获取 tech stack、architecture 和文件结构
+   - **如果存在**：读取 `data-model.md`，获取 entities 和 relationships
+   - **如果存在**：读取 `contracts/`，获取 API 规格与测试要求
+   - **如果存在**：读取 `research.md`，获取技术决策与约束
+   - **如果存在**：读取 `.specify/memory/constitution.md`，获取 governance constraints
+   - **如果存在**：读取 `quickstart.md`，获取集成场景
 
 4. **项目准备校验**：
    - **REQUIRED**: Create/verify ignore files based on actual project setup:

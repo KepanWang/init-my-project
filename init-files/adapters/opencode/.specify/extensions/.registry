@@ -1,6 +1,28 @@
 {
   "schema_version": "1.0",
   "extensions": {
+    "harness": {
+      "version": "2.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:008fffafa24925cfef928df6afe80178110be885f9806d9bcb2c9fa67c3a55de",
+      "enabled": true,
+      "priority": 20,
+      "registered_commands": {
+        "opencode": [
+          "speckit.harness.init",
+          "speckit.harness.ensure.discovery",
+          "speckit.harness.sync.spec",
+          "speckit.harness.ensure.spec",
+          "speckit.harness.sync.plan",
+          "speckit.harness.ensure.plan",
+          "speckit.harness.sync.tasks",
+          "speckit.harness.ensure.tasks",
+          "speckit.harness.closeout"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-05-09T00:00:00+00:00"
+    },
     "git": {
       "version": "1.0.0",
       "source": "local",

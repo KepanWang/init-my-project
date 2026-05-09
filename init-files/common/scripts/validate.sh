@@ -13,11 +13,17 @@ required_files=(
   "TASKS.jsonl"
   "SESSION_SUMMARY.md"
   "RUNBOOK.md"
+  ".harness/state.json"
+  ".harness/intake/discovery.md"
+  ".harness/pending-review.md"
+  "memory-bank/lessons-learned.md"
   "workflows/discovery.md"
   "workflows/spec-prep.md"
   "workflows/plan-prep.md"
   "workflows/autopilot.md"
   "docs/workflow/constitution-seed.md"
+  "scripts/harness.py"
+  "scripts/validate-governance.sh"
 )
 
 missing=0
@@ -32,10 +38,17 @@ if [[ ${missing} -ne 0 ]]; then
   exit 1
 fi
 
+if [[ -x "scripts/validate-governance.sh" ]]; then
+  "scripts/validate-governance.sh"
+else
+  printf '%s\n' "scripts/validate-governance.sh is not executable; governance validation failed." >&2
+  exit 1
+fi
+
 if [[ -x "scripts/test.sh" ]]; then
   "scripts/test.sh"
 else
   printf '%s\n' "scripts/test.sh is not executable; skipping project tests."
 fi
 
-printf '%s\n' "Bootstrap validation passed. Add project-specific lint, test, and build checks here when commands are confirmed."
+printf '%s\n' "Bootstrap validation passed. Keep project-specific lint, test, and build checks inside scripts/test.sh and RUNBOOK.md."

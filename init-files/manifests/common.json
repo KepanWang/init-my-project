@@ -1,6 +1,6 @@
 {
   "name": "common",
-  "description": "核心文件，加上可复用 workflows、memory bank、文档和校验脚本。",
+  "description": "核心 canonical 文档，加上 harness 状态、可复用 workflows、文档和校验脚本。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
@@ -8,15 +8,18 @@
     {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
     {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
     {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"},
-    {"src": "common/memory-bank", "dest": "memory-bank"},
+    {"src": "common/.harness", "dest": ".harness"},
+    {"src": "common/memory-bank/lessons-learned.md", "dest": "memory-bank/lessons-learned.md"},
     {"src": "common/workflows", "dest": "workflows"},
     {"src": "common/docs/workflow", "dest": "docs/workflow"},
+    {"src": "common/scripts/harness.py", "dest": "scripts/harness.py"},
     {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
+    {"src": "common/scripts/validate-governance.sh", "dest": "scripts/validate-governance.sh"},
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"}
   ],
   "next_steps": [
-    "先阅读 AGENTS.md 和 PROJECT.md。",
-    "使用 workflows/discovery.md 澄清项目上下文和第一批需求。",
-    "在正式 specification 前使用 workflows/spec-prep.md。"
+    "先阅读 AGENTS.md、PROJECT.md 和 .harness/state.json。",
+    "使用 workflows/discovery.md 澄清项目上下文，并写入 .harness/intake/discovery.md。",
+    "在正式 specification 前运行 python3 scripts/harness.py ensure-discovery。"
   ]
 }
