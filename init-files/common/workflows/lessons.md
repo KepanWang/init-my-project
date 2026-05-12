@@ -15,6 +15,7 @@
 
 - AGENTS.md:
 - memory-bank/lessons-learned.md:
+- local project skill:
 - DECISIONS.md:
 - RUNBOOK.md:
 - feature retrospective:

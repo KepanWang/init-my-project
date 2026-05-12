@@ -19,6 +19,8 @@
 
 - 将 `init-files/common/` 视为可复用的跨 agent 项目规则、workflow、harness 状态模板、文档与校验脚本的来源。
 - 将 `init-files/adapters/<tool>/` 视为围绕共享 workflow 的轻量工具适配层。
+- `AGENTS.md` 模板只承载共享项目规则、事实源与停止条件，不承载固定角色人格。
+- 若某个 profile 需要多角色协作（如 CTO / worker），把角色职责写到 profile 导出的 `docs/roles/*.md` 与对应启动脚本中，而不是混写进共享 `AGENTS.md`。
 - 不要在各 adapter 中复制完整 workflow 逻辑。应先更新 `common/workflows/`，再仅在工具接口确有需要时调整 adapter。
 - 对受支持 profile，若 Spec Kit 脚手架是有意作为静态 bootstrap 内容导出的，可放在 `init-files/adapters/<tool>/` 下。
 - 初始导出中不要包含 `specs/<feature>/` 目录。feature spec 应在真实需求出现后再创建。
@@ -51,6 +53,7 @@
 - 工作推进时保持 `TASKS.jsonl` 的任务状态为最新。
 - 每次有意义的工作会话结束时，更新 `SESSION_SUMMARY.md`，记录改动、验证结果与剩余事项，并完成 harness closeout。
 - 当新的操作规则成为稳定项目知识时，写入 `AGENTS.md` 或 `RUNBOOK.md`。
+- 当调研、排障、实现或复盘形成了可反复复用的项目经验时，先写入 `memory-bank/lessons-learned.md`；若当前 profile 支持项目内 skill，再同步创建或更新一个本地 skill 记录这份经验。
 
 ## 会话收尾 Workflow
 
@@ -58,6 +61,7 @@
 - 会话结束前，把任务状态变更反映到 `TASKS.jsonl`。
 - 把长期有效的设计选择写入 `DECISIONS.md`。
 - 把可复用的运维知识写入 `RUNBOOK.md`。
+- 若本轮产出了项目内可复用的方法、避坑或命令序列，优先更新已有项目内 skill；只有没有合适落点时才新建 skill。
 - 只有长期有效的 workflow 约束才提升到 `AGENTS.md`。
 - 跨项目经验候选应流入 experience candidate 层，而不是自动修改 bootstrap 模板。
 
@@ -65,6 +69,7 @@
 
 - 在可行时使用可移植 shell；本仓库的导出脚本以 `bash` 为目标。
 - 模板要保持显式、可读；如果静态文件足够，就不要引入花哨的生成逻辑。
+- 导出的角色章程、派工单模板、启动提示词与其他面向人的默认文案应使用中文；只有命令、路径、协议字段或外部接口明确要求时才保留英文。
 - 除非已有文件明确需要其他字符集，否则使用 ASCII。
 
 ## Guardrails
@@ -100,6 +105,9 @@
 - `init-files/common/docs/workflow/`：会导出到目标项目的 workflow 文档。
 - `init-files/adapters/opencode/`：围绕共享 workflow 的 OpenCode 命令适配层。
 - `init-files/adapters/codex/`：Codex agent skills 与 vendored Spec Kit 脚手架。
+- `init-files/adapters/codex/.agents/skills/experience-capture/`：把项目经验提升为本地 Codex skill 的入口。
+- `init-files/adapters/codex/docs/roles/`：Codex 项目中的角色章程与派工单模板。
+- `init-files/adapters/codex/scripts/`：启动 Codex CLI CTO / worker 角色的薄脚本。
 - `init-files/adapters/*/docs/tooling/*.md`：按 profile 导出的 IDE 使用指南。
 - `init-files/manifests/`：适合脚本处理的源到目标复制清单。
 - `init-files/profiles/`：面向人的 profile 描述文件。

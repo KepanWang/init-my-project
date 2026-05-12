@@ -19,12 +19,20 @@
     {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"},
     {"src": "common/scripts/deploy-preview.sh", "dest": "scripts/deploy-preview.sh"},
     {"src": "adapters/codex/docs/tooling/codex.md", "dest": "docs/tooling/codex.md"},
+    {"src": "adapters/codex/docs/roles", "dest": "docs/roles"},
+    {"src": "adapters/codex/scripts/codex-session-lib.sh", "dest": "scripts/codex-session-lib.sh"},
+    {"src": "adapters/codex/scripts/run-worker.sh", "dest": "scripts/run-worker.sh"},
+    {"src": "adapters/codex/scripts/run-worker-resume.sh", "dest": "scripts/run-worker-resume.sh"},
+    {"src": "adapters/codex/scripts/run-cto-loop.sh", "dest": "scripts/run-cto-loop.sh"},
+    {"src": "adapters/codex/scripts/run-cto-resume.sh", "dest": "scripts/run-cto-resume.sh"},
     {"src": "adapters/codex/.specify", "dest": ".specify"},
     {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
     "在 Codex 环境中显式选择 codex-full profile 打开项目。",
     "先阅读 AGENTS.md、PROJECT.md 和 .harness/state.json；需要交互说明时再读 docs/tooling/codex.md。",
+    "若采用多角色协作，CTO 读取 docs/roles/cto.md，worker 读取 docs/roles/worker.md。",
+    "首次创建 CTO 或 worker 会话后，查看 `.harness/cto/*.json` 或 `.harness/workers/*.json` 中记录的 session id。",
     "使用 discovery 澄清项目上下文和第一批需求。",
     "在 /speckit.plan 前先用 plan-prep。",
     "把占位的校验和预览部署脚本替换为真实脚本。"
