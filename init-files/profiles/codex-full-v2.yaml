@@ -1,0 +1,4 @@
+type: codex-full-v2
+description: Codex V2 full profile。通过 `codex-full --v2` 使用；在 codex-v2 基础上额外导出预览部署占位内容。
+manifest: manifests/codex-full-v2.json
+full: true
