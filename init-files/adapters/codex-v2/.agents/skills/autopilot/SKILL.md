@@ -15,6 +15,8 @@ metadata:
 
 先读取 `.harness/state.json`、当前 feature 的 `spec / plan / tasks`、`.my-project/TASKS.jsonl` 和必要的项目文档。主会话负责判断阶段、分流 `patch` / `spec-change`、指定必读上下文，并按需调度 planner、analyzer、implementer、tester。
 
+凡下一步属于 `specify / clarify / plan / tasks / analyze` 阶段，必须显式调用 `$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks` 或 `$speckit-analyze`；不要把这些阶段简化成普通的 plan 或 task list。
+
 结束本轮实现前必须运行 `python3 .my-project/scripts/harness.py closeout`。
 
 输出已变更内容、已验证内容、剩余事项和 blockers。

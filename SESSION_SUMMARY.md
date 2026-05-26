@@ -2,10 +2,17 @@
 
 ## 最后更新
 
-- 2026-05-09
+- 2026-05-26
 
 ## 本次变更
 
+- 已补强 Codex V2 自动执行与 subagent 调度规则：涉及 `specify / clarify / plan / tasks / analyze` 阶段时，主会话与 planner 必须显式调用对应 Speckit skill，不能把这些阶段退化成普通 plan 或 task list。
+- 已同步更新 V2 的 `AGENTS.md`、autopilot workflow、autopilot skill、orchestrator/planner 角色章程、Codex V2 tooling guide，以及 `codex-v2` / `codex-full-v2` 导出后的 next steps。
+- 已调整 Harness governance budget：`governance_target_tokens` 作为设计目标保留，不再阻断真实项目运行；只有超过 hard budget 才失败，避免长期项目的 `SESSION_SUMMARY.md` 正常增长后卡住 validation。
+- 已将本轮 V2 脚手架更新同步到 `/Users/wonka/Documents/AI Workspace/3comma/daily-report-008` 与 `/Users/wonka/Documents/AI Workspace/3comma/daily-report`，并处理两处会阻塞 validation 的项目侧小问题。
+- 已修复 Codex V2 `managed_block_hashes` 对 intake/staging 文件的误判：`.harness/intake/discovery.md`、`.harness/intake/review-feedback.md`、`.harness/pending-review.md` 现在不再参与 governance drift hash 校验，因此 discovery / review / promotion 正常写入后，`validate-governance` 仍能通过。
+- 已修复 Codex bootstrap 新建会话脚本中的 prompt 引号缺陷：`init-files/adapters/codex/scripts/run-worker.sh` 与 `init-files/adapters/codex/scripts/run-cto-loop.sh` 现已转义 here-doc 里的 Markdown 反引号，避免 `bash` 在构造 prompt 时把文件名或命令片段当成命令替换执行。
+- 已让 worker brief / CTO direction 的绝对路径在 prompt 中以字面量代码样式完整保留，因此项目路径或 brief 文件名包含空格时不再被拆断。
 - 已将 vendored Spec Kit 的落库基线从 `0.8.4` 刷新到 `0.8.7`，并按上游增量更新 `codex` / `opencode` 两套预构建 scaffold。
 - 已把 `speckit-implement` 中新增的 constitution 读取要求翻译回本地预构建文档，使 implementation 阶段会显式读取 `.specify/memory/constitution.md`。
 - 已把 `speckit-tasks` 中新增的 `setup-tasks.sh --json` / `TASKS_TEMPLATE` 解析逻辑翻译回本地预构建文档，使任务生成阶段对齐上游模板解析流程。
@@ -53,6 +60,22 @@
 
 ## 验证
 
+- Passing: `bash -n init-my-project`
+- Passing: `python3 -m json.tool init-files/manifests/codex-v2.json` 和 `python3 -m json.tool init-files/manifests/codex-full-v2.json`
+- Passing: `./init-my-project /tmp/init-my-project-codex-v2-speckit-rule-real codex --v2 --local-source . --no-git-init`
+- Passing: `./init-my-project /tmp/init-my-project-codex-full-v2-speckit-rule-dry codex-full --v2 --local-source . --dry-run --no-git-init`
+- Passing: 在真实导出的 Codex V2 项目中用 `rg` 确认 `AGENTS.md`、`.agents/skills/autopilot/SKILL.md`、`.my-project/workflows/autopilot.md`、`.my-project/docs/tooling/codex.md`、`.my-project/docs/roles/orchestrator.md` 都包含 Speckit skill 强制规则。
+- Passing: `cd /tmp/init-my-project-codex-v2-speckit-rule-real && ./.my-project/scripts/validate.sh`
+- Passing: `python3 -m py_compile init-files/common-v2/.my-project/scripts/harness.py init-files/common/scripts/harness.py`
+- Passing: `cd /Users/wonka/Documents/AI Workspace/3comma/daily-report-008 && ./.my-project/scripts/validate.sh`
+- Passing: `cd /Users/wonka/Documents/AI Workspace/3comma/daily-report && python3 .my-project/scripts/harness.py init && ./.my-project/scripts/validate.sh`
+- Passing: `codex --v2` 导出真实回归已重新跑通：`discovery -> sync-spec -> ensure-spec -> sync-plan -> ensure-plan -> sync-tasks -> sync-analyze -> ensure-tasks -> closeout -> validate-governance` 全链路通过。
+- Passing: `progress.md` 在 closeout 后会按最新完成度重写；在临时 V2 项目中把 `tasks.md` 全部勾选完成后，`progress.md` 与 `.my-project/SESSION_SUMMARY.md` 都正确切到 `closeout` / `ready` 状态。
+- Passing: V2 关键阻断分支已验证：空 discovery、带 `NEEDS CLARIFICATION` 的 spec、缺 `Project Type` 的 plan、空 tasks、stale tasks、pending review feedback、pending promotion items、根目录遗留 `PROJECT.md` 都会被正确阻断。
+- Passing: `codex-full --v2` 额外导出的 `.my-project/scripts/deploy-preview.sh` 已确认存在且保持可执行，同时默认只输出安全占位消息，不会做生产部署。
+- Passing: `--dry-run` 会完整预览 117 个 `codex --v2` 导出文件；已存在目标文件在未传 `--force` 时会被跳过并保留用户内容。
+- Passing: `bash -n init-files/adapters/codex/scripts/run-worker.sh init-files/adapters/codex/scripts/run-cto-loop.sh init-files/adapters/codex/scripts/run-worker-resume.sh init-files/adapters/codex/scripts/run-cto-resume.sh`
+- Passing: 使用伪造 `codex` CLI 做端到端回归，`run-worker.sh` 与 `run-cto-loop.sh` 捕获到的实际 prompt 均保留了字面反引号，并完整包含带空格的 brief / direction 绝对路径。
 - Passing: `bash -n init-files/adapters/codex/.specify/scripts/bash/setup-tasks.sh`
 - Passing: `bash -n init-files/adapters/opencode/.specify/scripts/bash/setup-tasks.sh`
 - Passing: `python3` 解析更新后的 Spec Kit metadata JSON（`init-options.json`、`integration.json`、integration manifests、`workflow-registry.json`）全部通过。

@@ -59,20 +59,20 @@ prompt="$(cat <<EOF
 你是这个项目中的 CTO 角色。
 
 开始前按顺序读取以下文件：
-1. `AGENTS.md`
-2. `docs/roles/cto.md`
-3. `${direction_path}`
+1. \`AGENTS.md\`
+2. \`docs/roles/cto.md\`
+3. \`${direction_path}\`
 
 严格遵守 CTO 角色章程：
 - 把当前方向说明视为继续推进的授权，除非明确碰到 stop condition，不要在 discovery / spec / plan / tasks 的阶段边界主动停下来等确认。
 - 你的目标是尽可能推进到可交付的 MVP，或至少推进到下一个最关键执行产物，而不是停在治理文档完成点。
 - 多步骤或高风险任务优先先拆成足够小的计划或派工单，再进入执行。
 - 优先把实现、测试和细节调研派发给 worker。
-- 需要执行时，先在项目内写 worker 派工单，再调用 `scripts/run-worker.sh` 或 `scripts/run-worker-resume.sh`。
-- 不要直接手写裸 `codex exec` 去创建 worker；标准脚本会自动注入 worker 身份、必读文件、回传格式和 session 记录。
+- 需要执行时，先在项目内写 worker 派工单，再调用 \`scripts/run-worker.sh\` 或 \`scripts/run-worker-resume.sh\`。
+- 不要直接手写裸 \`codex exec\` 去创建 worker；标准脚本会自动注入 worker 身份、必读文件、回传格式和 session 记录。
 - 默认优先一个任务一个 fresh worker；只有同一任务继续推进时才优先 resume 旧 worker。
 - 当你做出稳定决策时，保持共享项目事实为最新。
-- 当本轮形成了项目内可复用的经验、避坑或命令序列时，更新 `memory-bank/lessons-learned.md`，并创建或更新 `.agents/skills/<skill-slug>/SKILL.md`。
+- 当本轮形成了项目内可复用的经验、避坑或命令序列时，更新 \`memory-bank/lessons-learned.md\`，并创建或更新 \`.agents/skills/<skill-slug>/SKILL.md\`。
 
 结束时请用以下中文小标题汇报：
 - 决策

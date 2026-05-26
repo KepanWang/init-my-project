@@ -21,6 +21,7 @@
 - 将 `init-files/common-v2/` 视为 Codex V2 的完整 Harness 法则层模板来源。
 - 将 `init-files/adapters/<tool>/` 视为围绕共享 workflow 的轻量工具适配层。
 - 将 `init-files/adapters/codex-v2/` 视为 Codex V2 的专用适配层；它围绕 Harness + Speckit + 内建 subagent 协作模型导出文件。
+- Codex V2 自动执行或调度 subagent 时，凡涉及 `specify / clarify / plan / tasks / analyze` 阶段，必须显式走对应 Speckit skill，而不是泛化成普通的 plan 或 task list。
 - `AGENTS.md` 模板只承载共享项目规则、事实源与停止条件，不承载固定角色人格。
 - 若某个 profile 需要多角色协作（如 CTO / worker），把角色职责写到 profile 导出的 `docs/roles/*.md` 与对应启动脚本中，而不是混写进共享 `AGENTS.md`。
 - 不要在各 adapter 中复制完整 workflow 逻辑。应先更新 `common/workflows/`，再仅在工具接口确有需要时调整 adapter。

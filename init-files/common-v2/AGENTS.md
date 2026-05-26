@@ -16,6 +16,7 @@ V2 采用三层结构：操控框架负责调度，Harness 负责立法，Specki
 
 - Harness 是法则层；不要绕过 `.harness/state.json`、gate 和 closeout 直接推进阶段。
 - Speckit 是技能层；`discovery / specify / plan / tasks / analyze` 都应在 Harness 规则下执行。
+- 进入 Speckit 阶段时必须显式调用对应 skill：`$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks`、`$speckit-analyze`；不要把这些阶段简化成普通的 plan 或 task list。
 - `specs/<feature>/tasks.md` 是任务唯一 canonical source；`.my-project/TASKS.jsonl` 只是派生活动工作集，不允许手工改写其结构。
 - 小修改若不需要改 spec，可直接执行，但默认补最小回归验证。
 - 若修改需要改 spec，先生成 `delta_scope`，后续只改受影响的 spec / plan / tasks 片段，不全量重写。

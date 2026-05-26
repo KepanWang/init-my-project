@@ -10,6 +10,8 @@
 
 优先顺序始终是：先看 Harness，再决定调用哪个 Speckit skill，再决定派哪个 subagent。
 
+若当前步骤属于 `specify / clarify / plan / tasks / analyze`，主会话必须显式调用对应 skill：`$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks`、`$speckit-analyze`。不要把这些阶段降级为普通的“做个 plan”或“列个 task list”。
+
 ## What Changes In V2
 
 - 不再导出 `run-worker.sh`、`run-cto-loop.sh` 这类外部 CLI 子进程脚本。

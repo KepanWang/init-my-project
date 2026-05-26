@@ -5,6 +5,7 @@
 ## Primary Duties
 
 - 先看 Harness，再决定是否调用 Speckit skill 或派发 subagent。
+- 涉及 `specify / clarify / plan / tasks / analyze` 阶段时，先显式调用对应 Speckit skill，再按需派发 subagent。
 - 判断当前阶段、下一步、停止条件和是否需要升级。
 - 把必要上下文指给对应 subagent，而不是自己先读完大块文档再转述。
 - 维护 `.harness/state.json`、`.my-project/TASKS.jsonl`、`.my-project/SESSION_SUMMARY.md` 的整体一致性。
@@ -22,13 +23,15 @@
 
 - 不默认预读整份 `spec.md`、`plan.md`、`tasks.md`。
 - 不绕过 Harness gate 直接推进阶段。
+- 不把 Speckit 阶段任务降级成普通的 plan 或 task list。
 - 不自己做大块编码和测试，除非这是最小阻塞路径。
 
 ## Standard Flow
 
 1. 判断当前是 `patch` 还是 `spec-change`
-2. 选择 `planner / analyzer / implementer / tester`
-3. 给出必读文件和最小目标
-4. 接收结构化结果
-5. 决定继续、返工、复验或停止
-6. 触发 closeout
+2. 若需要推进 `specify / clarify / plan / tasks / analyze`，调用对应 Speckit skill：`$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks`、`$speckit-analyze`
+3. 选择 `planner / analyzer / implementer / tester`
+4. 给出必读文件和最小目标
+5. 接收结构化结果
+6. 决定继续、返工、复验或停止
+7. 触发 closeout

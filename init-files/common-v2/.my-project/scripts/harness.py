@@ -979,8 +979,8 @@ def validate_prompt_budgets() -> list[str]:
     total_tokens = sum(estimate_tokens(read_text(path)) for path in governance_artifacts)
     if total_tokens > GOVERNANCE_HARD_TOKENS:
         errors.append(f"governance read set exceeds hard budget: {total_tokens} tokens")
-    elif total_tokens > GOVERNANCE_TARGET_TOKENS:
-        errors.append(f"governance read set exceeds target budget: {total_tokens} tokens")
+    # The target is an advisory design budget. Real projects often accumulate
+    # longer summaries; only the hard cap should block local operation.
     if len(governance_artifacts) > MAX_GOVERNANCE_ARTIFACTS:
         errors.append("governance artifact count exceeds configured read cap")
     return errors

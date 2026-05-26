@@ -30,6 +30,7 @@
     "先阅读 AGENTS.md、.harness/state.json 和 .my-project/SESSION_SUMMARY.md；需要快速理解结构时先读 .my-project/raw/README.md。",
     "若进入自动执行模式，让主会话担任 orchestrator，并按需调度 planner、analyzer、implementer、tester 等内建 subagent。",
     "先用 discovery 澄清项目上下文与第一批需求，再进入 speckit 的 spec / plan / tasks 主线。",
+    "推进 specify / clarify / plan / tasks / analyze 时显式调用对应 speckit skill，不要让 subagent 只做普通 plan 或 task list。",
     "任务面以 specs/<feature>/tasks.md 为唯一事实源；进入 implement 前确保 .my-project/TASKS.jsonl 已由 Harness 同步。",
     "把占位的 test / validate / deploy-preview 脚本替换为项目真实命令。"
   ]

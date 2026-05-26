@@ -20,6 +20,7 @@ Harness V2 管理 Spec Kit + exported scaffolding + durable project facts。
 ## 核心规则
 
 - 无 `spec.md`、`plan.md`、`tasks.md` 时，不要自主实现非轻量 feature。
+- 进入 `specify / clarify / plan / tasks / analyze` 等 Spec Kit 阶段时，必须使用当前 profile 提供的对应命令或 skill；不要用普通 planning 或临时 task list 替代阶段 workflow。
 - Discovery 结果必须写入 `.harness/intake/discovery.md`，并通过 `python3 scripts/harness.py ensure-discovery` 同步到 `PROJECT.md`。
 - 实现以 `tasks.md` 为准；验证默认使用 `./scripts/validate.sh`。
 - 当调研、排障、实现或复盘形成了项目内可复用的方法、避坑或命令序列时，先把摘要写入 `memory-bank/lessons-learned.md`；若当前 profile 支持项目内 skill，再同步提升为本地 skill。
