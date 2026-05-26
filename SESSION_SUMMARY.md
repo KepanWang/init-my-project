@@ -6,6 +6,7 @@
 
 ## 本次变更
 
+- 已补充仓库 `.gitignore`：忽略 `dist/`、`.DS_Store`、根目录 `.opencode/`、根目录下载 zip 包，以及本地解压的 `sistine-starter-vibe-to-production-main*/` 参考目录。
 - 已补强 Codex V2 自动执行与 subagent 调度规则：涉及 `specify / clarify / plan / tasks / analyze` 阶段时，主会话与 planner 必须显式调用对应 Speckit skill，不能把这些阶段退化成普通 plan 或 task list。
 - 已同步更新 V2 的 `AGENTS.md`、autopilot workflow、autopilot skill、orchestrator/planner 角色章程、Codex V2 tooling guide，以及 `codex-v2` / `codex-full-v2` 导出后的 next steps。
 - 已调整 Harness governance budget：`governance_target_tokens` 作为设计目标保留，不再阻断真实项目运行；只有超过 hard budget 才失败，避免长期项目的 `SESSION_SUMMARY.md` 正常增长后卡住 validation。
@@ -60,6 +61,8 @@
 
 ## 验证
 
+- Passing: `git check-ignore -v .DS_Store 'sistine-starter-vibe-to-production-main(1).zip' sistine-starter-vibe-to-production-main .opencode dist`
+- Passing: `git ls-files --others --exclude-standard` 无输出。
 - Passing: `bash -n init-my-project`
 - Passing: `python3 -m json.tool init-files/manifests/codex-v2.json` 和 `python3 -m json.tool init-files/manifests/codex-full-v2.json`
 - Passing: `./init-my-project /tmp/init-my-project-codex-v2-speckit-rule-real codex --v2 --local-source . --no-git-init`

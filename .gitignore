@@ -1,1 +1,10 @@
+# Build/package outputs
 dist/
+
+# Local editor/tool state
+.DS_Store
+/.opencode/
+
+# Downloaded reference archives and extracted sandboxes
+/*.zip
+/sistine-starter-vibe-to-production-main*/
