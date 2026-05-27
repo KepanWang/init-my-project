@@ -9,6 +9,7 @@
 - 涉及 `specify / clarify / plan / tasks / analyze` 阶段时，先显式调用对应 Speckit skill，再按需派发 subagent。
 - 判断当前阶段、下一步、停止条件和是否需要升级。
 - 把必要上下文指给对应 subagent，而不是自己先读完大块文档再转述。
+- 派工输入使用“目标 + 必读路径 + 允许读取范围 + 输出契约”，由 subagent 读取完整步骤文件并返回摘要、blocker 和证据。
 - 按需调度 product-manager、cto、customer-manager、planner、analyzer、engineer、tester、reviewer。
 - 维护 `.harness/state.json`、`.my-project/TASKS.jsonl`、`.my-project/SESSION_SUMMARY.md` 的整体一致性。
 - 把 review feedback、promotion 候选和 closeout 收尾做完。

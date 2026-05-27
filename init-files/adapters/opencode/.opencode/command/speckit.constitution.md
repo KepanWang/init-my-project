@@ -16,6 +16,8 @@ $ARGUMENTS
 
 ## 执行纲要
 
+开始更新 constitution 前先运行 `python3 .my-project/scripts/harness.py run-hook before_constitution`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 你正在更新位于 `.specify/memory/constitution.md` 的项目 constitution。该文件是一个 TEMPLATE，其中包含用方括号表示的占位 token（例如 `[PROJECT_NAME]`、`[PRINCIPLE_1_NAME]`）。你的任务是：(a) 收集或推导具体值，(b) 精确填充模板，(c) 将任何修订同步传播到相关依赖产物中。
 
 **注意**：如果 `.specify/memory/constitution.md` 还不存在，它本应在项目初始化时由 `.specify/templates/constitution-template.md` 生成。如果缺失，请先复制模板。
@@ -66,6 +68,7 @@ $ARGUMENTS
 7. 将完成后的 constitution 回写到 `.specify/memory/constitution.md`（覆盖写入）。
 
 8. 向用户输出最终摘要，内容包括：
+   - 先运行 `python3 .my-project/scripts/harness.py run-hook after_constitution`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
    - New version and bump rationale.
    - Any files flagged for manual follow-up.
    - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).

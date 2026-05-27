@@ -17,6 +17,8 @@ $ARGUMENTS
 
 ## 执行前检查
 
+先运行 `python3 .my-project/scripts/harness.py run-hook before_tasks`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 **检查 extension hooks（在生成 tasks 之前）**：
 - 检查项目根目录下是否存在 `.specify/extensions.yml`
 - 如果存在，读取它并查找 `hooks.before_tasks` 下的条目
@@ -58,7 +60,7 @@ $ARGUMENTS
    - 每个 story 的独立测试标准
    - 建议的 MVP 范围（通常是 User Story 1）
    - 格式校验结果：确认所有 tasks 都符合 checklist 格式
-6. **检查 extension hooks**：`tasks.md` 生成后，按与前置 hook 相同的规则检查 `hooks.after_tasks`。
+6. **检查 extension hooks**：`tasks.md` 生成后，先运行 `python3 .my-project/scripts/harness.py run-hook after_tasks`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。再按与前置 hook 相同的规则检查其他非 Harness hook。
 
 任务生成上下文：$ARGUMENTS
 

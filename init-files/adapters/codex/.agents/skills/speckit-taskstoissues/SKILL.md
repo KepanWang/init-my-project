@@ -43,7 +43,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
 
     Wait for the result of the hook command before proceeding to the Outline.
     ```
@@ -95,6 +95,6 @@ git config --get remote.origin.url
 
     **Automatic Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
     ```
 - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过

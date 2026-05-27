@@ -88,13 +88,12 @@ $ARGUMENTS
 
 5. **生成 checklist**：创建“需求的单元测试”：
    - Create `FEATURE_DIR/checklists/` directory if it doesn't exist
-   - Generate unique checklist filename:
-     - Use short, descriptive name based on domain (e.g., `ux.md`, `api.md`, `security.md`)
-     - Format: `[domain].md`
+   - 默认生成或更新 `FEATURE_DIR/checklists/current.md`；若用户明确要求领域 checklist，则使用简短领域名（例如 `ux.md`、`api.md`、`security.md`）作为 active checklist。
    - File handling behavior:
-     - If file does NOT exist: Create new file and number items starting from CHK001
-     - If file exists: Append new items to existing file, continuing from the last CHK ID (e.g., if last item is CHK015, start new items at CHK016)
-   - Never delete or replace existing checklist content - always preserve and append
+     - 生成前先读取 `checklists/` 根目录下仍 active 的 checklist，提炼仍有效的未决项。
+     - 当前 checklist 以本轮 gate 为准，重写为“仍有效旧项 + 本轮新增项”的收敛版本，条目编号从 CHK001 连续编号。
+     - 过期或被替代的 checklist 移入 `checklists/archive/`，或在文件头标记 `Superseded: true`。
+   - 不要无限追加同一个长期 checklist；历史要保留，但不应继续参与默认 implementation gate。
 
    **核心原则 - 测试需求，而不是测试实现**：
    每一条 checklist item 都**必须**从需求本身出发进行判断，检查以下方面：
@@ -206,19 +205,19 @@ $ARGUMENTS
 
 6. **结构参考**：按照 `.specify/templates/checklist-template.md` 中的规范模板生成 checklist，包括标题、meta 区块、分类标题和 ID 格式。如果模板不可用，则使用：H1 标题、purpose/created 两行 meta、`##` 分类章节，以及 `- [ ] CHK### <requirement item>` 形式的条目，ID 从 CHK001 开始全局递增。
 
-7. **汇报结果**：输出 checklist 文件的完整路径、条目总数，并说明这次运行是创建了新文件还是追加到了已有文件。摘要需包含：
+7. **汇报结果**：输出 active checklist 文件的完整路径、条目总数，并说明这次运行创建、重写或归档了哪些 checklist。摘要需包含：
    - Focus areas selected
    - Depth level
    - Actor/timing
    - Any explicit user-specified must-have items incorporated
 
-**重要**：每次调用 `/speckit.checklist` 命令时，都应使用一个简短且描述性强的 checklist 文件名，并且要么创建新文件，要么追加到已有文件中。这样做的好处是：
+**重要**：每次调用 `/speckit.checklist` 命令时，都应让 active checklist 保持短而当前；长期历史放入 `checklists/archive/` 或标记 superseded。这样做的好处是：
 
-- Multiple checklists of different types (e.g., `ux.md`, `test.md`, `security.md`)
+- Multiple active checklists of different types (e.g., `current.md`, `ux.md`, `security.md`)
 - Simple, memorable filenames that indicate checklist purpose
 - Easy identification and navigation in the `checklists/` folder
 
-为了避免杂乱，请使用描述性类型命名，并在完成后清理过时的 checklists。
+为了避免杂乱，请使用描述性类型命名，并在完成后归档过时的 checklists。
 
 ## 示例 Checklist 类型与样例条目
 

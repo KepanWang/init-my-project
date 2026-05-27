@@ -2,7 +2,7 @@
   "name": "codex",
   "description": "Codex profile，导出 Harness 法则层、Speckit 技能层、Codex skills、角色章程和 tooling guide。",
   "files": [
-    {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
+    {"src": "adapters/codex/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/.harness", "dest": ".harness"},
     {"src": "common/.my-project/PROJECT.md", "dest": ".my-project/PROJECT.md"},
     {"src": "common/.my-project/DECISIONS.md", "dest": ".my-project/DECISIONS.md"},
@@ -26,7 +26,7 @@
     {"src": "adapters/codex/.agents", "dest": ".agents"}
   ],
   "next_steps": [
-    "在 Codex 环境中显式选择 codex profile 打开项目。",
+    "在 Codex 环境中打开项目。",
     "先阅读 AGENTS.md、.harness/state.json 和 .my-project/SESSION_SUMMARY.md；需要快速理解结构时先读 .my-project/raw/README.md。",
     "若进入自动执行模式，让主会话担任 CEO/orchestrator，并按需调度 product-manager、cto、customer-manager、planner、engineer、tester、reviewer 等 subagent。",
     "如需持续跟进目标，先用 goal-setting skill/workflow 定义目标；只有用户明确要求时才调用 Codex goal 能力。",

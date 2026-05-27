@@ -65,7 +65,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
 
     在继续执行下方 Execution Steps 之前，先等待该 hook 命令的结果。
     ```
@@ -128,13 +128,12 @@ $ARGUMENTS
 
 5. **生成 checklist**：创建“需求的单元测试”：
    - 如果不存在 `FEATURE_DIR/checklists/`，则创建该目录
-   - 生成唯一的 checklist 文件名：
-     - 使用简短且具描述性的领域名称（例如 `ux.md`、`api.md`、`security.md`）
-     - 格式为 `[domain].md`
+   - 默认生成或更新 `FEATURE_DIR/checklists/current.md`；若用户明确要求领域 checklist，则使用简短领域名（例如 `ux.md`、`api.md`、`security.md`）作为 active checklist。
    - 文件处理规则：
-     - 若文件不存在：新建文件，条目编号从 CHK001 开始
-     - 若文件已存在：追加新条目，并延续最后一个 CHK ID
-   - 不要删除或替换已有 checklist 内容，只能保留并追加
+     - 生成前先读取 `checklists/` 根目录下仍 active 的 checklist，提炼仍有效的未决项。
+     - 当前 checklist 以本轮 gate 为准，重写为“仍有效旧项 + 本轮新增项”的收敛版本，条目编号从 CHK001 连续编号。
+     - 过期或被替代的 checklist 移入 `checklists/archive/`，或在文件头标记 `Superseded: true`。
+   - 不要无限追加同一个长期 checklist；历史要保留，但不应继续参与默认 implementation gate。
 
    **核心原则 - 测试需求，而不是测试实现**：
    每一条 checklist item 都**必须**从需求本身出发进行判断，检查以下方面：
@@ -246,19 +245,19 @@ $ARGUMENTS
 
 6. **结构参考**：按 `.specify/templates/checklist-template.md` 的标准模板生成 checklist，包括标题、meta 区块、分类标题和 ID 格式。如果模板不可用，则使用：H1 标题、purpose/created 两行 meta、`##` 分类章节，以及 `- [ ] CHK### <requirement item>` 形式的条目，ID 从 CHK001 开始全局递增。
 
-7. **汇报结果**：输出 checklist 文件完整路径、条目数量，并说明这次运行是创建新文件还是追加到已有文件。摘要需包含：
+7. **汇报结果**：输出 active checklist 文件完整路径、条目数量，并说明这次运行创建、重写或归档了哪些 checklist。摘要需包含：
    - Focus areas selected
    - Depth level
    - Actor/timing
    - Any explicit user-specified must-have items incorporated
 
-**Important**：每次 `/speckit-checklist` 调用都应使用简短且有描述性的 checklist 文件名，并且要么创建新文件，要么追加到已有文件中。这样做可以：
+**Important**：每次 `/speckit-checklist` 调用都应让 active checklist 保持短而当前；长期历史放入 `checklists/archive/` 或标记 superseded。这样做可以：
 
-- 支持多种不同类型的 checklist（例如 `ux.md`、`test.md`、`security.md`）
+- 支持多种不同类型的 active checklist（例如 `current.md`、`ux.md`、`security.md`）
 - 使用简短、易记、能表达用途的文件名
 - 便于在 `checklists/` 目录中识别和导航
 
-为避免杂乱，应使用有描述性的类型名，并在完成后清理过期 checklist。
+为避免杂乱，应使用有描述性的类型名，并在完成后归档过期 checklist。
 
 ## 示例 Checklist 类型与示例条目
 
@@ -362,6 +361,6 @@ $ARGUMENTS
 
     **Automatic Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
     ```
 - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过

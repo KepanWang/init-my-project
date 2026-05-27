@@ -34,6 +34,10 @@ GOVERNANCE_TARGET_TOKENS = 1800
 GOVERNANCE_HARD_TOKENS = 3000
 MAX_GOVERNANCE_ARTIFACTS = 5
 WRAPPER_TOKEN_LIMIT = 240
+TASKS_ACTIVE_WINDOW = 10
+MANUAL_TASKS_ACTIVE_WINDOW = 20
+DURABLE_SOFT_TOKENS = 1200
+DURABLE_RECENT_ENTRIES = 20
 
 DISCOVERY_FIELDS = [
     "Name",
@@ -237,6 +241,10 @@ def default_state() -> dict[str, Any]:
             "governance_target_tokens": GOVERNANCE_TARGET_TOKENS,
             "governance_hard_tokens": GOVERNANCE_HARD_TOKENS,
             "max_governance_artifacts": MAX_GOVERNANCE_ARTIFACTS,
+            "tasks_active_window": TASKS_ACTIVE_WINDOW,
+            "manual_tasks_active_window": MANUAL_TASKS_ACTIVE_WINDOW,
+            "durable_soft_tokens": DURABLE_SOFT_TOKENS,
+            "durable_recent_entries": DURABLE_RECENT_ENTRIES,
         },
         "managed_block_hashes": {},
     }
@@ -347,29 +355,96 @@ def update_project_status(state: dict[str, Any]) -> None:
     set_block(PROJECT_PATH, "project-status", body, state)
 
 
-def parse_feature_paths() -> dict[str, str]:
+def repo_relative_or_absolute_path(value: str) -> Path:
+    path = Path(value)
+    return path if path.is_absolute() else REPO_ROOT / path
+
+
+def normalize_path(value: str | Path) -> str:
+    path = Path(value)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    return str(path.resolve(strict=False))
+
+
+def spec_kit_feature_paths() -> dict[str, str] | None:
     check_script = REPO_ROOT / ".specify/scripts/bash/check-prerequisites.sh"
     if check_script.exists():
-        result = subprocess.run(
-            ["bash", str(check_script), "--json", "--paths-only"],
-            cwd=REPO_ROOT,
-            check=True,
-            text=True,
-            capture_output=True,
-        )
+        try:
+            result = subprocess.run(
+                ["bash", str(check_script), "--json", "--paths-only"],
+                cwd=REPO_ROOT,
+                check=True,
+                text=True,
+                capture_output=True,
+            )
+        except subprocess.CalledProcessError:
+            return None
         return json.loads(result.stdout)
+    return None
 
-    specs = sorted((REPO_ROOT / "specs").glob("*/spec.md"))
-    if not specs:
-        raise HarnessError("could not resolve current feature paths")
-    spec_path = specs[-1]
+
+def state_feature_paths(state: dict[str, Any]) -> dict[str, str] | None:
+    feature = state.get("current_feature")
+    if not feature:
+        return None
+    spec_path = repo_relative_or_absolute_path(feature.get("spec_path", ""))
+    plan_path = repo_relative_or_absolute_path(feature.get("plan_path", ""))
+    tasks_path = repo_relative_or_absolute_path(feature.get("tasks_path", ""))
     feature_dir = spec_path.parent
     return {
         "FEATURE_DIR": str(feature_dir),
         "FEATURE_SPEC": str(spec_path),
-        "IMPL_PLAN": str(feature_dir / "plan.md"),
-        "TASKS": str(feature_dir / "tasks.md"),
+        "IMPL_PLAN": str(plan_path),
+        "TASKS": str(tasks_path),
     }
+
+
+def assert_feature_paths_exist(paths: dict[str, str], required_keys: list[str] | None = None) -> None:
+    required_keys = required_keys or ["FEATURE_SPEC", "IMPL_PLAN", "TASKS"]
+    missing = [
+        key
+        for key in required_keys
+        if not Path(paths[key]).exists()
+    ]
+    if missing:
+        names = ", ".join(missing)
+        raise HarnessError(f"current feature paths are incomplete or missing: {names}")
+
+
+def parse_feature_paths(
+    state: dict[str, Any] | None = None,
+    *,
+    prefer_state: bool = True,
+    require_existing: bool = True,
+    required_keys: list[str] | None = None,
+) -> dict[str, str]:
+    if prefer_state and state is not None:
+        paths = state_feature_paths(state)
+        if paths:
+            probe = spec_kit_feature_paths()
+            if probe:
+                mismatches = [
+                    key
+                    for key in ["FEATURE_DIR", "FEATURE_SPEC", "IMPL_PLAN", "TASKS"]
+                    if normalize_path(probe[key]) != normalize_path(paths[key])
+                ]
+                if mismatches:
+                    keys = ", ".join(mismatches)
+                    raise HarnessError(
+                        "Spec Kit resolved a different feature than .harness/state.json "
+                        f"for: {keys}; run sync-spec only after intentionally switching features"
+                    )
+            if require_existing:
+                assert_feature_paths_exist(paths, required_keys)
+            return paths
+
+    paths = spec_kit_feature_paths()
+    if paths:
+        if require_existing:
+            assert_feature_paths_exist(paths, required_keys)
+        return paths
+    raise HarnessError("could not resolve current feature paths from .harness/state.json or Spec Kit")
 
 
 def extract_heading_block(text: str, heading: str) -> str:
@@ -465,7 +540,7 @@ def parse_spec_file(path: Path) -> dict[str, Any]:
 def sync_spec(args: argparse.Namespace) -> None:
     ensure_core_files()
     state = load_state()
-    paths = parse_feature_paths()
+    paths = parse_feature_paths(state, prefer_state=False, required_keys=["FEATURE_SPEC"])
     spec_path = Path(paths["FEATURE_SPEC"])
     parsed = parse_spec_file(spec_path)
     feature_id = spec_path.parent.name
@@ -525,15 +600,17 @@ def ensure_spec(args: argparse.Namespace) -> None:
     state = load_state()
     if not state.get("accepted_discovery"):
         raise HarnessError("accepted discovery is missing; run ensure-discovery first")
-    spec_path = Path(parse_feature_paths()["FEATURE_SPEC"])
-    parsed = parse_spec_file(spec_path)
     blockers: list[str] = []
+    if not state.get("current_feature"):
+        blockers.append("harness state has no current_feature; run sync-spec first")
+    if blockers:
+        raise HarnessError("; ".join(blockers))
+    spec_path = Path(parse_feature_paths(state, required_keys=["FEATURE_SPEC"])["FEATURE_SPEC"])
+    parsed = parse_spec_file(spec_path)
     if contains_placeholders(parsed["text"]):
         blockers.append("spec.md still contains template placeholders")
     if parsed["clarifications"]:
         blockers.append("spec.md still contains unresolved NEEDS CLARIFICATION markers")
-    if not state.get("current_feature"):
-        blockers.append("harness state has no current_feature; run sync-spec first")
     if blockers:
         raise HarnessError("; ".join(blockers))
     print("spec gate passed")
@@ -554,7 +631,7 @@ def sync_plan(args: argparse.Namespace) -> None:
     del args
     ensure_core_files()
     state = load_state()
-    paths = parse_feature_paths()
+    paths = parse_feature_paths(state, required_keys=["FEATURE_SPEC", "IMPL_PLAN"])
     plan_path = Path(paths["IMPL_PLAN"])
     parsed = parse_plan_file(plan_path)
     tech_values = parse_key_value_block(get_block_body(PROJECT_PATH, "tech-context"))
@@ -603,7 +680,7 @@ def ensure_plan(args: argparse.Namespace) -> None:
     state = load_state()
     if not state.get("current_feature"):
         raise HarnessError("current feature is missing; run sync-spec first")
-    plan_path = Path(parse_feature_paths()["IMPL_PLAN"])
+    plan_path = Path(parse_feature_paths(state, required_keys=["FEATURE_SPEC", "IMPL_PLAN"])["IMPL_PLAN"])
     parsed = parse_plan_file(plan_path)
     blockers: list[str] = []
     for key in ["Language/Version", "Primary Dependencies", "Testing", "Target Platform", "Project Type"]:
@@ -639,6 +716,8 @@ def rewrite_tasks_jsonl(state: dict[str, Any], feature_id: str, tasks_path: Path
     today = datetime.now().date().isoformat()
     retained_records: list[dict[str, Any]] = []
     prior_runtime: dict[str, dict[str, Any]] = {}
+    tasks_window = context_budget_int(state, "tasks_active_window", TASKS_ACTIVE_WINDOW, minimum=1)
+    manual_window = context_budget_int(state, "manual_tasks_active_window", MANUAL_TASKS_ACTIVE_WINDOW, minimum=0)
 
     if TASKS_JSONL_PATH.exists():
         for line in read_text(TASKS_JSONL_PATH).splitlines():
@@ -653,33 +732,45 @@ def rewrite_tasks_jsonl(state: dict[str, Any], feature_id: str, tasks_path: Path
                 if task_ref:
                     prior_runtime[task_ref] = record
                 continue
-            retained_records.append(record)
+            if record.get("status") != "done":
+                retained_records.append(record)
 
     feature_key = re.sub(r"[^A-Za-z0-9]+", "-", feature_id).strip("-").upper() or "FEATURE"
-    generated_records: list[dict[str, Any]] = []
-    for task in parsed_tasks:
+    generated_candidates: list[tuple[int, dict[str, Any]]] = []
+    for index, task in enumerate(parsed_tasks):
         if task["status"] == "done":
             continue
         previous = prior_runtime.get(task["ref"], {})
         runtime_status = previous.get("status")
         status = runtime_status if runtime_status in {"in_progress", "blocked"} else "todo"
-        generated_records.append(
-            {
-                "id": f"H-{feature_key}-{task['ref']}",
-                "status": status,
-                "title": task["title"],
-                "source": "harness",
-                "feature": feature_id,
-                "task_ref": task["ref"],
-                "priority": previous.get("priority", "medium"),
-                "created": previous.get("created", today),
-                "updated": today,
-                "notes": previous.get(
-                    "notes",
-                    "Derived from specs/<feature>/tasks.md by .my-project/scripts/harness.py.",
-                ),
-            }
+        generated_candidates.append(
+            (
+                index,
+                {
+                    "id": f"H-{feature_key}-{task['ref']}",
+                    "status": status,
+                    "title": task["title"],
+                    "source": "harness",
+                    "feature": feature_id,
+                    "task_ref": task["ref"],
+                    "priority": previous.get("priority", "medium"),
+                    "created": previous.get("created", today),
+                    "updated": today,
+                    "notes": previous.get(
+                        "notes",
+                        "Active window derived from specs/<feature>/tasks.md by .my-project/scripts/harness.py.",
+                    ),
+                },
+            )
         )
+
+    status_priority = {"blocked": 0, "in_progress": 1, "todo": 2}
+    generated_candidates.sort(key=lambda item: (status_priority.get(item[1].get("status"), 3), item[0]))
+    generated_records = [record for _, record in generated_candidates[:tasks_window]]
+
+    retained_records.sort(key=lambda record: record.get("updated") or record.get("created") or "", reverse=True)
+    retained_records.sort(key=lambda record: status_priority.get(record.get("status"), 3))
+    retained_records = retained_records[:manual_window]
 
     all_records = retained_records + generated_records
     if all_records:
@@ -688,7 +779,12 @@ def rewrite_tasks_jsonl(state: dict[str, Any], feature_id: str, tasks_path: Path
         TASKS_JSONL_PATH.parent.mkdir(parents=True, exist_ok=True)
         TASKS_JSONL_PATH.write_text("", encoding="utf-8")
 
-    state["active_queue"] = [f"{task['ref']} {task['title']}" for task in parsed_tasks if task["status"] != "done"][:5]
+    active_by_ref = {record["task_ref"]: record for record in generated_records if record.get("source") == "harness"}
+    state["active_queue"] = [
+        f"{task['ref']} {task['title']}"
+        for task in parsed_tasks
+        if task["status"] != "done" and task["ref"] in active_by_ref
+    ][:5]
     state["tasks_sync"] = {
         "source_feature": feature_id,
         "source_tasks_path": relpath(tasks_path),
@@ -696,6 +792,11 @@ def rewrite_tasks_jsonl(state: dict[str, Any], feature_id: str, tasks_path: Path
         "last_synced_at": utc_now(),
         "jsonl_path": REGISTRY["project"]["tasks_jsonl"],
         "stale": False,
+        "active_window": tasks_window,
+        "manual_window": manual_window,
+        "total_open_tasks": len([task for task in parsed_tasks if task["status"] != "done"]),
+        "emitted_harness_tasks": len(generated_records),
+        "retained_manual_tasks": len(retained_records),
     }
 
 
@@ -703,7 +804,7 @@ def sync_tasks(args: argparse.Namespace) -> None:
     del args
     ensure_core_files()
     state = load_state()
-    paths = parse_feature_paths()
+    paths = parse_feature_paths(state)
     tasks_path = Path(paths["TASKS"])
     parsed = parse_tasks_file(tasks_path)
     if not parsed:
@@ -733,7 +834,7 @@ def ensure_tasks_freshness(state: dict[str, Any], tasks_path: Path) -> None:
 def sync_analyze(args: argparse.Namespace) -> None:
     ensure_core_files()
     state = load_state()
-    tasks_path = Path(parse_feature_paths()["TASKS"])
+    tasks_path = Path(parse_feature_paths(state)["TASKS"])
     ensure_tasks_freshness(state, tasks_path)
     status = args.status
     summary = (args.summary or "").strip()
@@ -770,11 +871,12 @@ def ensure_tasks(args: argparse.Namespace) -> None:
         blockers.append("validate command is missing")
     if not state.get("phase_gates", {}).get("analyze"):
         blockers.append("analyze gate has not passed; run sync-analyze --status passed first")
-    tasks_path = Path(parse_feature_paths()["TASKS"])
-    try:
-        ensure_tasks_freshness(state, tasks_path)
-    except HarnessError as exc:
-        blockers.append(str(exc))
+    if state.get("current_feature"):
+        try:
+            tasks_path = Path(parse_feature_paths(state)["TASKS"])
+            ensure_tasks_freshness(state, tasks_path)
+        except HarnessError as exc:
+            blockers.append(str(exc))
     if blockers:
         save_state(state)
         raise HarnessError("; ".join(blockers))
@@ -805,6 +907,106 @@ def sync_review_feedback(args: argparse.Namespace) -> None:
     state["last_sync"]["review_feedback"] = utc_now()
     save_state(state)
     print(f"review feedback synchronized ({state['review_feedback_status']})")
+
+
+def parse_hook_scalar(value: str) -> Any:
+    value = value.strip()
+    if value in {"null", "~"}:
+        return None
+    if value == "true":
+        return True
+    if value == "false":
+        return False
+    if (value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'")):
+        return value[1:-1]
+    return value
+
+
+def extension_hook_entries(hook_name: str) -> list[dict[str, Any]]:
+    path = REPO_ROOT / ".specify/extensions.yml"
+    if not path.exists():
+        return []
+    entries: list[dict[str, Any]] = []
+    in_hooks = False
+    in_section = False
+    current: dict[str, Any] | None = None
+    for raw_line in read_text(path).splitlines():
+        if raw_line == "hooks:":
+            in_hooks = True
+            in_section = False
+            continue
+        if not in_hooks:
+            continue
+        section_match = re.match(r"^  ([A-Za-z0-9_]+):\s*$", raw_line)
+        if section_match:
+            if current:
+                entries.append(current)
+                current = None
+            in_section = section_match.group(1) == hook_name
+            continue
+        if not in_section:
+            continue
+        item_match = re.match(r"^  - ([A-Za-z0-9_]+):\s*(.*)$", raw_line)
+        if item_match:
+            if current:
+                entries.append(current)
+            current = {item_match.group(1): parse_hook_scalar(item_match.group(2))}
+            continue
+        field_match = re.match(r"^    ([A-Za-z0-9_]+):\s*(.*)$", raw_line)
+        if field_match and current is not None:
+            current[field_match.group(1)] = parse_hook_scalar(field_match.group(2))
+    if current:
+        entries.append(current)
+    return entries
+
+
+HOOK_COMMANDS: dict[str, list[str] | None] = {
+    "speckit.harness.init": ["init"],
+    "speckit.harness.ensure.discovery": ["ensure-discovery"],
+    "speckit.harness.ensure.spec": ["ensure-spec"],
+    "speckit.harness.ensure.plan": ["ensure-plan"],
+    "speckit.harness.ensure.tasks": ["ensure-tasks"],
+    "speckit.harness.sync.spec": ["sync-spec"],
+    "speckit.harness.sync.plan": ["sync-plan"],
+    "speckit.harness.sync.tasks": ["sync-tasks"],
+    "speckit.harness.closeout": ["closeout"],
+    "speckit.harness.sync.analyze": None,
+}
+
+
+def run_hook(args: argparse.Namespace) -> None:
+    entries = extension_hook_entries(args.hook)
+    if not entries:
+        print(f"no hook entries for {args.hook}")
+        return
+    for entry in entries:
+        if entry.get("enabled") is False:
+            continue
+        condition = entry.get("condition")
+        if condition not in {None, ""}:
+            print(f"skipping conditional hook {entry.get('command')}: condition evaluation is external")
+            continue
+        command = str(entry.get("command", ""))
+        if entry.get("extension") != "harness":
+            print(f"skipping non-harness hook {command}")
+            continue
+        mapped = HOOK_COMMANDS.get(command)
+        if mapped is None:
+            raise HarnessError(
+                f"{command} requires contextual arguments; run the matching harness command explicitly"
+            )
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT_PATH), *mapped],
+            cwd=REPO_ROOT,
+            text=True,
+            capture_output=True,
+        )
+        if result.stdout:
+            print(result.stdout, end="")
+        if result.returncode != 0:
+            if result.stderr:
+                print(result.stderr, file=sys.stderr, end="")
+            raise HarnessError(f"hook failed: {command}")
 
 
 def task_progress(paths: dict[str, str]) -> tuple[int, int]:
@@ -840,48 +1042,18 @@ def pending_review_items() -> list[str]:
     return [line.strip() for line in body.splitlines() if line.strip()]
 
 
-def closeout(args: argparse.Namespace) -> None:
-    del args
-    ensure_core_files()
-    state = load_state()
-    paths = parse_feature_paths()
-    tasks_path = Path(paths["TASKS"])
-    ensure_tasks_freshness(state, tasks_path)
-    review_items = read_review_feedback_items()
-    pending_items = pending_review_items()
+def closeout_blockers(state: dict[str, Any], *, require_analyze: bool) -> list[str]:
     blockers: list[str] = []
-    if review_items:
+    if read_review_feedback_items():
         blockers.append("review feedback is still pending; clear .harness/intake/review-feedback.md first")
-    if pending_items:
+    if pending_review_items():
         blockers.append("pending promotion items still exist; clear .harness/pending-review.md first")
-    if state.get("active_queue") and not state.get("phase_gates", {}).get("analyze"):
+    if require_analyze and state.get("active_queue") and not state.get("phase_gates", {}).get("analyze"):
         blockers.append("analyze gate has not passed")
-    if blockers:
-        save_state(state)
-        raise HarnessError("; ".join(blockers))
+    return blockers
 
-    feature_id = state.get("current_feature", {}).get("id", Path(paths["FEATURE_DIR"]).name)
-    done, total = task_progress(paths)
-    remaining = max(total - done, 0)
-    next_step = state.get("active_queue", ["None recorded."])[0] if remaining else "Feature closeout complete."
-    progress_path = Path(paths["FEATURE_DIR"]) / "progress.md"
-    write_progress_file(progress_path, feature_id, done, total, next_step)
 
-    set_block(
-        SESSION_SUMMARY_PATH,
-        "summary-status",
-        "\n".join(
-            [
-                f"- Last update: {utc_now()}",
-                f"- Project stage: {'closeout' if remaining == 0 else 'implement'}",
-                f"- Current feature: {feature_id}",
-                f"- Closeout status: {'ready' if remaining == 0 else 'in progress'}",
-            ]
-        ),
-        state,
-    )
-    set_block(SESSION_SUMMARY_PATH, "next-step", f"- {next_step}", state)
-
+def sync_durable_status_blocks(state: dict[str, Any]) -> None:
     decision_status = "durable entries present" if count_promoted_entries(DECISIONS_PATH) > 1 else "no durable promotion"
     lessons_status = "durable entries present" if count_promoted_entries(LESSONS_PATH) > 1 else "no durable promotion"
     set_block(
@@ -931,16 +1103,112 @@ def closeout(args: argparse.Namespace) -> None:
         state,
     )
 
+
+def session_closeout(args: argparse.Namespace) -> None:
+    del args
+    ensure_core_files()
+    state = load_state()
+    blockers = closeout_blockers(state, require_analyze=False)
+    if blockers:
+        save_state(state)
+        raise HarnessError("; ".join(blockers))
+
+    feature = state.get("current_feature") or {}
+    active_goal = state.get("active_goal") or {}
+    next_step = (
+        f"Continue active goal: {active_goal.get('summary')}"
+        if active_goal.get("summary") and active_goal.get("status") not in {"complete", "cancelled"}
+        else "No active feature. Run goal-setting or discovery when work resumes."
+    )
+    set_block(
+        SESSION_SUMMARY_PATH,
+        "summary-status",
+        "\n".join(
+            [
+                f"- Last update: {utc_now()}",
+                "- Project stage: session-closeout",
+                f"- Current feature: {feature.get('id', 'none')}",
+                "- Closeout status: session synchronized",
+            ]
+        ),
+        state,
+    )
+    set_block(SESSION_SUMMARY_PATH, "next-step", f"- {next_step}", state)
+    sync_durable_status_blocks(state)
+
+    state["phase_gates"]["closeout"] = True
+    state["project_stage"] = "session-closeout"
+    state["last_sync"]["closeout"] = utc_now()
+    update_project_status(state)
+    save_state(state)
+    print("session closeout synchronized")
+
+
+def feature_closeout(args: argparse.Namespace) -> None:
+    del args
+    ensure_core_files()
+    state = load_state()
+    if not state.get("current_feature"):
+        raise HarnessError("current feature is missing; run session-closeout for non-feature work")
+    paths = parse_feature_paths(state)
+    tasks_path = Path(paths["TASKS"])
+    ensure_tasks_freshness(state, tasks_path)
+    blockers = closeout_blockers(state, require_analyze=True)
+    if blockers:
+        save_state(state)
+        raise HarnessError("; ".join(blockers))
+
+    feature_id = state.get("current_feature", {}).get("id", Path(paths["FEATURE_DIR"]).name)
+    done, total = task_progress(paths)
+    remaining = max(total - done, 0)
+    next_step = state.get("active_queue", ["None recorded."])[0] if remaining else "Feature closeout complete."
+    progress_path = Path(paths["FEATURE_DIR"]) / "progress.md"
+    write_progress_file(progress_path, feature_id, done, total, next_step)
+
+    set_block(
+        SESSION_SUMMARY_PATH,
+        "summary-status",
+        "\n".join(
+            [
+                f"- Last update: {utc_now()}",
+                f"- Project stage: {'closeout' if remaining == 0 else 'implement'}",
+                f"- Current feature: {feature_id}",
+                f"- Closeout status: {'ready' if remaining == 0 else 'in progress'}",
+            ]
+        ),
+        state,
+    )
+    set_block(SESSION_SUMMARY_PATH, "next-step", f"- {next_step}", state)
+    sync_durable_status_blocks(state)
+
     state["phase_gates"]["closeout"] = True
     state["project_stage"] = "closeout" if remaining == 0 else "implement"
     state["last_sync"]["closeout"] = utc_now()
     update_project_status(state)
     save_state(state)
-    print("closeout synchronized")
+    print("feature closeout synchronized")
+
+
+def closeout(args: argparse.Namespace) -> None:
+    ensure_core_files()
+    state = load_state()
+    if state.get("current_feature"):
+        feature_closeout(args)
+    else:
+        session_closeout(args)
 
 
 def estimate_tokens(text: str) -> int:
     return max(1, len(text.split()))
+
+
+def context_budget_int(state: dict[str, Any], key: str, default: int, minimum: int = 0) -> int:
+    value = state.get("context_budget", {}).get(key, default)
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, parsed)
 
 
 def validate_block_hashes(state: dict[str, Any]) -> list[str]:
@@ -961,17 +1229,31 @@ def validate_block_hashes(state: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate_prompt_budgets() -> list[str]:
+def durable_entry_count(text: str) -> int:
+    return len(re.findall(r"^##+\s+", text, flags=re.MULTILINE))
+
+
+def validate_prompt_budgets(state: dict[str, Any]) -> tuple[list[str], list[str]]:
     errors: list[str] = []
+    warnings: list[str] = []
+    agents_limit = context_budget_int(state, "agents_max_lines", AGENTS_LIMIT, minimum=1)
+    workflow_limit = context_budget_int(state, "workflow_max_lines", WORKFLOW_LIMIT, minimum=1)
+    wrapper_limit = context_budget_int(state, "wrapper_max_tokens", WRAPPER_TOKEN_LIMIT, minimum=1)
+    governance_target = context_budget_int(state, "governance_target_tokens", GOVERNANCE_TARGET_TOKENS, minimum=1)
+    governance_hard = context_budget_int(state, "governance_hard_tokens", GOVERNANCE_HARD_TOKENS, minimum=1)
+    max_artifacts = context_budget_int(state, "max_governance_artifacts", MAX_GOVERNANCE_ARTIFACTS, minimum=1)
+    durable_soft = context_budget_int(state, "durable_soft_tokens", DURABLE_SOFT_TOKENS, minimum=0)
+    durable_recent = context_budget_int(state, "durable_recent_entries", DURABLE_RECENT_ENTRIES, minimum=0)
+
     agents_lines = sum(1 for _ in (REPO_ROOT / "AGENTS.md").open(encoding="utf-8"))
-    if agents_lines > AGENTS_LIMIT:
-        errors.append(f"AGENTS.md exceeds {AGENTS_LIMIT} lines")
+    if agents_lines > agents_limit:
+        errors.append(f"AGENTS.md exceeds {agents_limit} lines")
 
     if WORKFLOWS_ROOT.exists():
         for path in sorted(WORKFLOWS_ROOT.glob("*.md")):
             lines = sum(1 for _ in path.open(encoding="utf-8"))
-            if lines > WORKFLOW_LIMIT:
-                errors.append(f"workflow exceeds {WORKFLOW_LIMIT} lines: {relpath(path)}")
+            if lines > workflow_limit:
+                errors.append(f"workflow exceeds {workflow_limit} lines: {relpath(path)}")
 
     codex_dir = REPO_ROOT / ".agents/skills"
     if codex_dir.exists():
@@ -992,8 +1274,8 @@ def validate_prompt_budgets() -> list[str]:
             if path.parent.name not in tracked:
                 continue
             tokens = estimate_tokens(read_text(path))
-            if tokens > WRAPPER_TOKEN_LIMIT:
-                errors.append(f"wrapper exceeds {WRAPPER_TOKEN_LIMIT} token budget: {relpath(path)}")
+            if tokens > wrapper_limit:
+                errors.append(f"wrapper exceeds {wrapper_limit} token budget: {relpath(path)}")
 
     governance_artifacts = [
         path
@@ -1001,17 +1283,35 @@ def validate_prompt_budgets() -> list[str]:
         if path.exists()
     ]
     total_tokens = sum(estimate_tokens(read_text(path)) for path in governance_artifacts)
-    if total_tokens > GOVERNANCE_HARD_TOKENS:
+    if total_tokens > governance_hard:
         errors.append(f"governance read set exceeds hard budget: {total_tokens} tokens")
-    # The target is an advisory design budget. Real projects often accumulate
-    # longer summaries; only the hard cap should block local operation.
-    if len(governance_artifacts) > MAX_GOVERNANCE_ARTIFACTS:
+    elif total_tokens > governance_target:
+        warnings.append(f"governance read set exceeds target budget: {total_tokens} tokens")
+    if len(governance_artifacts) > max_artifacts:
         errors.append("governance artifact count exceeds configured read cap")
-    return errors
+
+    durable_files = [DECISIONS_PATH, RUNBOOK_PATH, SESSION_SUMMARY_PATH, LESSONS_PATH]
+    for path in durable_files:
+        if not path.exists():
+            continue
+        text = read_text(path)
+        tokens = estimate_tokens(text)
+        if durable_soft and tokens > durable_soft:
+            warnings.append(
+                f"durable file exceeds soft budget: {relpath(path)} ({tokens} > {durable_soft} tokens); "
+                "archive older detail and keep an index plus recent entries"
+            )
+        entries = durable_entry_count(text)
+        if durable_recent and entries > durable_recent:
+            warnings.append(
+                f"durable file has {entries} sections: {relpath(path)}; "
+                f"keep recent {durable_recent} entries active and archive superseded detail"
+            )
+    return errors, warnings
 
 
-def validate_canonical_layout() -> list[str]:
-    errors: list[str] = []
+def validate_canonical_layout_warnings() -> list[str]:
+    warnings: list[str] = []
     for rel_path in [
         "PROJECT.md",
         "DECISIONS.md",
@@ -1021,8 +1321,20 @@ def validate_canonical_layout() -> list[str]:
         "memory-bank/lessons-learned.md",
     ]:
         if (REPO_ROOT / rel_path).exists():
-            errors.append(f"legacy root governance file still present: {rel_path}")
-    return errors
+            warnings.append(
+                f"legacy root governance file present and preserved: {rel_path}; "
+                "migrate durable facts into .my-project when convenient"
+            )
+    return warnings
+
+
+def validate_initialization_warnings(state: dict[str, Any]) -> list[str]:
+    if state.get("managed_block_hashes"):
+        return []
+    return [
+        "managed block hashes are not initialized; run "
+        "python3 .my-project/scripts/harness.py init after reviewing preserved files"
+    ]
 
 
 def validate_required_content(state: dict[str, Any]) -> list[str]:
@@ -1049,16 +1361,21 @@ def validate_governance(args: argparse.Namespace) -> None:
     del args
     ensure_core_files()
     state = load_state()
+    warnings = validate_canonical_layout_warnings()
+    warnings.extend(validate_initialization_warnings(state))
     errors: list[str] = []
-    errors.extend(validate_canonical_layout())
     errors.extend(validate_block_hashes(state))
-    errors.extend(validate_prompt_budgets())
+    budget_errors, budget_warnings = validate_prompt_budgets(state)
+    errors.extend(budget_errors)
+    warnings.extend(budget_warnings)
     errors.extend(validate_required_content(state))
 
     for path in [PROJECT_PATH, RUNBOOK_PATH, SESSION_SUMMARY_PATH]:
         if contains_placeholders(read_text(path)):
             errors.append(f"placeholder text still present in {relpath(path)}")
 
+    for warning in warnings:
+        print(f"warning: {warning}", file=sys.stderr)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
@@ -1112,6 +1429,12 @@ def build_parser() -> argparse.ArgumentParser:
     sync_review_parser.add_argument("--affected-artifact", action="append", default=[])
     sync_review_parser.set_defaults(func=sync_review_feedback)
 
+    run_hook_parser = subparsers.add_parser("run-hook")
+    run_hook_parser.add_argument("hook")
+    run_hook_parser.set_defaults(func=run_hook)
+
+    subparsers.add_parser("session-closeout").set_defaults(func=session_closeout)
+    subparsers.add_parser("feature-closeout").set_defaults(func=feature_closeout)
     subparsers.add_parser("closeout").set_defaults(func=closeout)
     subparsers.add_parser("validate-governance").set_defaults(func=validate_governance)
     return parser

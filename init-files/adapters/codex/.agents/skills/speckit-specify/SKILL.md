@@ -17,6 +17,8 @@ $ARGUMENTS
 
 ## 执行前检查
 
+先运行 `python3 .my-project/scripts/harness.py run-hook before_specify`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 **检查 extension hooks（在生成规格之前）**：
 - 检查项目根目录下是否存在 `.specify/extensions.yml`
 - 如果存在，读取它并查找 `hooks.before_specify` 下的条目
@@ -43,7 +45,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
 
     Wait for the result of the hook command before proceeding to the Outline.
     ```
@@ -127,7 +129,7 @@ $ARGUMENTS
    - checklist 结果摘要
    - 是否已准备好进入下一阶段（`/speckit-clarify` 或 `/speckit-plan`）
 
-9. **检查 extension hooks**：汇报后检查 `.specify/extensions.yml` 中的 `hooks.after_specify`，规则与前置 hook 相同；对可执行 hook 按 `optional` 输出对应块；若不存在则静默跳过。
+9. **检查 extension hooks**：汇报后先运行 `python3 .my-project/scripts/harness.py run-hook after_specify`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。再按需要汇报其他非 Harness hook。
 
 **注意：** 本命令会创建 spec 目录、写入 spec 文件，并将 feature 路径持久化到 `.specify/feature.json`。
 

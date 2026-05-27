@@ -16,6 +16,8 @@ $ARGUMENTS
 
 ## 执行纲要
 
+开始澄清前先运行 `python3 .my-project/scripts/harness.py run-hook before_clarify`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 目标：识别并减少当前功能规格中的歧义或缺失的决策点，并将澄清结果直接记录到 spec 文件中。
 
 说明：该澄清流程应当在调用 `/speckit.plan` **之前**运行并完成。如果用户明确表示要跳过澄清（例如 exploratory spike），你可以继续，但必须警告其后续返工风险会增加。
@@ -161,6 +163,7 @@ $ARGUMENTS
 7. 将更新后的 spec 写回 `FEATURE_SPEC`。
 
 8. 报告完成情况（在提问循环结束或提前终止后）：
+   - 先运行 `python3 .my-project/scripts/harness.py run-hook after_clarify`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
    - 已提问并回答的问题数量
    - 更新后的 spec 路径
    - 被修改到的章节（列出名称）

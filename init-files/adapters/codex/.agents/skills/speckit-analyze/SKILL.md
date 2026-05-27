@@ -18,6 +18,8 @@ $ARGUMENTS
 
 ## 执行前检查
 
+先运行 `python3 .my-project/scripts/harness.py run-hook before_analyze`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 **检查 extension hooks（在 analysis 之前）**：
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_analyze` key
@@ -44,7 +46,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
 
     Wait for the result of the hook command before proceeding to the Goal.
     ```
@@ -204,6 +206,8 @@ Ask the user: "Would you like me to suggest concrete remediation edits for the t
 
 ### 9. 检查 extension hooks
 
+汇报后，根据 findings 直接运行 Harness 同步命令：若存在未解决 CRITICAL / HIGH，运行 `python3 .my-project/scripts/harness.py sync-analyze --status blocked --summary "<one-line blocker summary>"`；若足以进入实现，运行 `python3 .my-project/scripts/harness.py sync-analyze --status passed`。`speckit.harness.sync.analyze` 需要分析结论作为参数，因此不要只输出 `EXECUTE_COMMAND`。
+
 After reporting, check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.after_analyze` key
 - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
@@ -229,7 +233,7 @@ After reporting, check if `.specify/extensions.yml` exists in the project root.
 
     **Automatic Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
     ```
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
 

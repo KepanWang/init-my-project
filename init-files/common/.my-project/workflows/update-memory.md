@@ -9,6 +9,7 @@
 - 改高优先级规则文件前先提出建议；`AGENTS.md` 不接受自动提升。
 - 不把一次性修复塞进 `AGENTS.md`。
 - 不把项目专属经验、个人偏好或一次性 workflow 提升进 common 模板；先留在项目内 lessons / skill / pending review。
+- durable 文件只保留索引和最近有效条目；旧细节归档到 feature retrospective、project skill 或人工 archive。
 - closeout 前若 `.harness/pending-review.md` 仍非空，必须把条目分类处理或明确拒绝。
 
 ## 提升逻辑

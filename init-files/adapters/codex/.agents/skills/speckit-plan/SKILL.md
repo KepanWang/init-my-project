@@ -17,6 +17,8 @@ $ARGUMENTS
 
 ## 执行前检查
 
+先运行 `python3 .my-project/scripts/harness.py run-hook before_plan`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 **检查 extension hooks（在 planning 之前）**：
 - 检查项目根目录下是否存在 `.specify/extensions.yml`
 - 如果存在，读取它并查找 `hooks.before_plan` 下的条目
@@ -43,7 +45,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
 
     Wait for the result of the hook command before proceeding to the Outline.
     ```
@@ -62,7 +64,7 @@ $ARGUMENTS
    - Phase 1：通过运行 agent 脚本更新 agent context
    - 设计完成后重新评估 Constitution Check
 4. **停止并汇报**：命令在 Phase 2 planning 完成后结束。输出 branch、`IMPL_PLAN` 路径以及生成的产物。
-5. **检查 extension hooks**：汇报后，检查项目根目录下是否存在 `.specify/extensions.yml`。
+5. **检查 extension hooks**：汇报后先运行 `python3 .my-project/scripts/harness.py run-hook after_plan`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。再检查项目根目录下是否存在 `.specify/extensions.yml`。
    - 如果存在，读取它并查找 `hooks.after_plan` 下的条目
    - 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
    - 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
@@ -87,7 +89,7 @@ $ARGUMENTS
 
        **Automatic Hook**: {extension}
        Executing: `/{command}`
-       EXECUTE_COMMAND: {command}
+       EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
        ```
    - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过
 

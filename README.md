@@ -27,7 +27,8 @@
 - accepted discovery 统一写入 `.harness/intake/discovery.md`
 - active goal 写入 `.my-project/goals/active.md`，历史目标写入 `.my-project/goals/history.md`
 - lessons 默认位于 `.my-project/memory/lessons-learned.md`
-- `.my-project/scripts/harness.py` 和 `.my-project/scripts/validate-governance.sh` 负责 state sync、治理门禁和 closeout 校验
+- `.my-project/scripts/harness.py` 和 `.my-project/scripts/validate-governance.sh` 负责 state sync、治理门禁和 closeout 校验；无 current feature 时 closeout 走 session 收尾，有 current feature 时走 feature 收尾
+- fresh export 会自动运行 `python3 .my-project/scripts/harness.py init` 建立 managed block hashes；若保留了已有文件，则只提示手动审阅后再 init
 - profile 专属 IDE 使用指南只导出一份，并放在 `.my-project/docs/tooling/`
 
 ## 命令与 Profile
@@ -52,6 +53,7 @@ init-my-project <target> [profile] [options]
 - `--no-git-init`：跳过 `git init`。
 - `--local-source DIR`：强制使用本地模板目录。
 - `--repo URL --ref REF`：强制从远程仓库 clone 指定版本。
+- 模板来源优先级：显式 `--local-source` / `--repo` / `--ref` > 已安装 bundle > 当前 checkout > 默认远端 clone。
 
 ## 方式一：直接从仓库导出
 
@@ -60,19 +62,19 @@ init-my-project <target> [profile] [options]
 ```bash
 git clone ssh://wonka@mac-hulk:222/wonka/init-my-project.git
 cd init-my-project
-./init-my-project /path/to/target opencode --local-source . --no-git-init
+./init-my-project /path/to/target opencode --no-git-init
 ```
 
 预览导出：
 
 ```bash
-./init-my-project /path/to/target opencode --local-source . --dry-run --no-git-init
+./init-my-project /path/to/target opencode --dry-run --no-git-init
 ```
 
 如果目标环境是 Codex：
 
 ```bash
-./init-my-project /path/to/target codex --local-source . --no-git-init
+./init-my-project /path/to/target codex --no-git-init
 ```
 
 ### B. 已安装系统命令时，强制从仓库拉取最新模板再导出

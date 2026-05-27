@@ -43,7 +43,7 @@ usage() {
     '  discovery -> spec-prep -> specify -> clarify -> plan-prep -> plan -> tasks -> autopilot' \
     '    # 作用：按 Spec Kit 主线细化需求并执行实现。' \
     '    # 门禁：before_specify / before_plan / before_tasks / before_implement 都会自动检查 harness state。' \
-    '    # 自动同步：after_specify / after_plan / after_tasks / after_implement 会自动同步 durable facts 和 closeout。' \
+    '    # 自动同步：after_specify / after_plan / after_tasks / after_implement 会自动同步 durable facts，并由 closeout 自动选择 session 或 feature 收尾。' \
     '' \
     '关键导出结果：' \
     '  - project facts：AGENTS.md、.harness/*、.my-project/{PROJECT,DECISIONS,RUNBOOK,TASKS,SESSION_SUMMARY}.md' \
@@ -53,6 +53,7 @@ usage() {
     '推荐使用要点：' \
     '  - accepted discovery 必须写入 .harness/intake/discovery.md，再进入 /speckit.specify。' \
     '  - durable 项目文件默认位于 .my-project/，对应 HARNESS 区块由 hook 与 .my-project/scripts/harness.py 维护。' \
+    '  - fresh export 会自动运行 harness init；若保留了已有文件，请审阅后手动运行。' \
     '  - lessons 默认位于 .my-project/memory/lessons-learned.md。' \
     '' \
     "用法：${script_name} <target-directory> [profile] [options]" \
@@ -85,7 +86,7 @@ usage() {
     '  -h, --help         显示这份帮助信息' \
     '' \
     '默认会执行 Git 初始化。Spec Kit 脚手架直接从 vendored 模板复制。' \
-    '若命令由 bundle 安装器部署，默认优先使用内置模板；显式传入 --local-source、--repo 或 --ref 可覆盖。'
+    '模板来源优先级：显式 --local-source/--repo/--ref > 已安装 bundle > 当前 checkout > 默认远端 clone。'
 }
 
 force=0
@@ -222,13 +223,26 @@ fi
 script_dir="$(resolve_script_dir)"
 tmp_repo=""
 bundled_template_root="${INIT_MY_PROJECT_BUNDLE_ROOT:-}"
+current_checkout_root=""
+
+if [[ -d "${script_dir}/init-files" ]]; then
+  current_checkout_root="${script_dir}"
+fi
 
 if [[ -n "${local_source}" ]]; then
   template_root="${local_source}"
   printf '模板来源：本地目录 %s\n' "${template_root}"
-elif [[ -n "${bundled_template_root}" && ${repo_overridden} -ne 1 && ${ref_overridden} -ne 1 && ${repo_from_env} -ne 1 && ${ref_from_env} -ne 1 ]]; then
+elif [[ ${repo_overridden} -eq 1 || ${ref_overridden} -eq 1 || ${repo_from_env} -eq 1 || ${ref_from_env} -eq 1 ]]; then
+  tmp_repo="$(mktemp -d)"
+  printf '模板来源：克隆 %s（%s）\n' "${template_repo}" "${template_ref}"
+  git clone --quiet --depth 1 --branch "${template_ref}" "${template_repo}" "${tmp_repo}"
+  template_root="${tmp_repo}"
+elif [[ -n "${bundled_template_root}" ]]; then
   template_root="${bundled_template_root}"
   printf '模板来源：已安装 bundle %s\n' "${template_root}"
+elif [[ -n "${current_checkout_root}" ]]; then
+  template_root="${current_checkout_root}"
+  printf '模板来源：当前 checkout %s\n' "${template_root}"
 else
   tmp_repo="$(mktemp -d)"
   printf '模板来源：克隆 %s（%s）\n' "${template_repo}" "${template_ref}"
@@ -281,10 +295,39 @@ trap 'rm -f "${tmp_entries}" "${tmp_next_steps}"; if [[ -n "${tmp_repo}" ]]; the
 python3 - "${manifest_file}" "${tmp_entries}" "${tmp_next_steps}" <<'PY'
 import json
 import sys
+from pathlib import Path
 
 manifest_path, entries_path, steps_path = sys.argv[1:]
-with open(manifest_path, "r", encoding="utf-8") as handle:
-    manifest = json.load(handle)
+
+
+def load_manifest(path: Path, stack: tuple[Path, ...] = ()) -> dict:
+    path = path.resolve()
+    if path in stack:
+        chain = " -> ".join(item.name for item in (*stack, path))
+        raise SystemExit(f"manifest extends cycle detected: {chain}")
+    with path.open("r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+
+    parent_name = manifest.get("extends")
+    if not parent_name:
+        return manifest
+
+    parent_path = path.parent / f"{parent_name}.json"
+    if not parent_path.exists():
+        raise SystemExit(f"manifest extends unknown profile: {parent_name}")
+
+    parent = load_manifest(parent_path, (*stack, path))
+    files_by_dest = {item["dest"]: item for item in parent.get("files", [])}
+    for item in manifest.get("files", []):
+        files_by_dest[item["dest"]] = item
+
+    merged = {**parent, **manifest}
+    merged["files"] = list(files_by_dest.values())
+    merged["next_steps"] = parent.get("next_steps", []) + manifest.get("next_steps", [])
+    return merged
+
+
+manifest = load_manifest(Path(manifest_path))
 
 with open(entries_path, "w", encoding="utf-8") as handle:
     for item in manifest.get("files", []):
@@ -343,6 +386,15 @@ while IFS=$'\t' read -r src dest; do
     exit 1
   fi
 done < "${tmp_entries}"
+
+if [[ ${dry_run} -ne 1 && -f "${target_dir}/.my-project/scripts/harness.py" ]]; then
+  if [[ ${skipped} -eq 0 ]]; then
+    printf 'harness init：正在建立 managed block hashes\n'
+    (cd "${target_dir}" && python3 .my-project/scripts/harness.py init)
+  else
+    printf 'harness init：跳过（保留了已有文件；审阅后可运行 python3 .my-project/scripts/harness.py init）\n'
+  fi
+fi
 
 if [[ ${git_init} -eq 1 ]]; then
   if [[ ${dry_run} -eq 1 ]]; then

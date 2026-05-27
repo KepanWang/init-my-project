@@ -12,6 +12,8 @@ $ARGUMENTS
 
 ## 目标
 
+开始分析前先运行 `python3 .my-project/scripts/harness.py run-hook before_analyze`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 在进入实现前，识别三个核心产物（`spec.md`、`plan.md`、`tasks.md`）之间的不一致、重复、歧义以及定义不足的内容。该命令只能在 `/speckit.tasks` 成功生成完整 `tasks.md` 之后运行。
 
 ## 操作约束
@@ -161,6 +163,10 @@ $ARGUMENTS
 ### 8. 提供修复建议
 
 询问用户：`Would you like me to suggest concrete remediation edits for the top N issues?`（**不要**自动应用这些修改。）
+
+### 9. 同步 Harness analyze 状态
+
+根据 findings 直接运行 Harness 同步命令：若存在未解决 CRITICAL / HIGH，运行 `python3 .my-project/scripts/harness.py sync-analyze --status blocked --summary "<one-line blocker summary>"`；若足以进入实现，运行 `python3 .my-project/scripts/harness.py sync-analyze --status passed`。`speckit.harness.sync.analyze` 需要分析结论作为参数，因此不要只输出 `EXECUTE_COMMAND`。
 
 ## 操作原则
 

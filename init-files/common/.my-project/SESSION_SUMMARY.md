@@ -1,6 +1,6 @@
 # SESSION_SUMMARY.md
 
-每次有意义的工作会话结束时更新。这里是项目级最新摘要，不承担完整 feature handoff 仓库的职责。
+每次有意义的工作会话结束时更新。这里是项目级最新摘要，不承担完整 feature handoff 仓库的职责；历史细节进入 handoff、retrospective 或 archive。
 
 ## Harness Status
 

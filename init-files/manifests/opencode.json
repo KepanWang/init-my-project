@@ -2,7 +2,7 @@
   "name": "opencode",
   "description": "OpenCode profile，导出 canonical Harness 项目框架、vendored OpenCode Spec Kit scaffold、command adapters 和 OpenCode 使用指南。",
   "files": [
-    {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
+    {"src": "adapters/opencode/AGENTS.md", "dest": "AGENTS.md"},
     {"src": "common/.harness", "dest": ".harness"},
     {"src": "common/.my-project/PROJECT.md", "dest": ".my-project/PROJECT.md"},
     {"src": "common/.my-project/DECISIONS.md", "dest": ".my-project/DECISIONS.md"},
@@ -29,6 +29,6 @@
     "先阅读 AGENTS.md、.harness/state.json 和 .my-project/SESSION_SUMMARY.md；需要交互说明时再读 .my-project/docs/tooling/opencode.md。",
     "使用 /discovery 澄清项目上下文，并同步 .harness/intake/discovery.md。",
     "在 /speckit.specify 前先用 /spec-prep，在 /speckit.plan 前先用 /plan-prep。",
-    "结束实现前运行 python3 .my-project/scripts/harness.py closeout。"
+    "结束本轮工作前运行 python3 .my-project/scripts/harness.py closeout；它会按 current feature 自动选择 session 或 feature closeout。"
   ]
 }

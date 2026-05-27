@@ -3,34 +3,9 @@
   "description": "OpenCode full profile，在 opencode 基础上额外导出预览部署占位脚本。",
   "extends": "opencode",
   "files": [
-    {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
-    {"src": "common/.harness", "dest": ".harness"},
-    {"src": "common/.my-project/PROJECT.md", "dest": ".my-project/PROJECT.md"},
-    {"src": "common/.my-project/DECISIONS.md", "dest": ".my-project/DECISIONS.md"},
-    {"src": "common/.my-project/RUNBOOK.md", "dest": ".my-project/RUNBOOK.md"},
-    {"src": "common/.my-project/TASKS.jsonl", "dest": ".my-project/TASKS.jsonl"},
-    {"src": "common/.my-project/SESSION_SUMMARY.md", "dest": ".my-project/SESSION_SUMMARY.md"},
-    {"src": "common/.my-project/path-registry.json", "dest": ".my-project/path-registry.json"},
-    {"src": "common/.my-project/memory", "dest": ".my-project/memory"},
-    {"src": "common/.my-project/goals", "dest": ".my-project/goals"},
-    {"src": "common/.my-project/skill-tests", "dest": ".my-project/skill-tests"},
-    {"src": "common/.my-project/raw", "dest": ".my-project/raw"},
-    {"src": "common/.my-project/workflows", "dest": ".my-project/workflows"},
-    {"src": "common/.my-project/docs/workflow", "dest": ".my-project/docs/workflow"},
-    {"src": "common/.my-project/scripts/harness.py", "dest": ".my-project/scripts/harness.py"},
-    {"src": "common/.my-project/scripts/validate.sh", "dest": ".my-project/scripts/validate.sh"},
-    {"src": "common/.my-project/scripts/validate-governance.sh", "dest": ".my-project/scripts/validate-governance.sh"},
-    {"src": "common/.my-project/scripts/test.sh", "dest": ".my-project/scripts/test.sh"},
-    {"src": "common/.my-project/scripts/deploy-preview.sh", "dest": ".my-project/scripts/deploy-preview.sh"},
-    {"src": "adapters/opencode/docs/tooling/opencode.md", "dest": ".my-project/docs/tooling/opencode.md"},
-    {"src": "adapters/opencode/.specify", "dest": ".specify"},
-    {"src": "adapters/opencode/.opencode", "dest": ".opencode"}
+    {"src": "common/.my-project/scripts/deploy-preview.sh", "dest": ".my-project/scripts/deploy-preview.sh"}
   ],
   "next_steps": [
-    "在 OpenCode 中打开项目。",
-    "先阅读 AGENTS.md、.harness/state.json 和 .my-project/SESSION_SUMMARY.md；需要交互说明时再读 .my-project/docs/tooling/opencode.md。",
-    "使用 /discovery 澄清项目上下文，并同步 .harness/intake/discovery.md。",
-    "在 /speckit.specify 前先用 /spec-prep，在 /speckit.plan 前先用 /plan-prep。",
-    "把占位的 test / validate / deploy-preview 脚本替换为项目真实命令。"
+    "把占位的 deploy-preview 脚本替换为项目真实预览部署命令。"
   ]
 }

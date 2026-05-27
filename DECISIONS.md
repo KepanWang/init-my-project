@@ -2,6 +2,14 @@
 
 在此记录长期有效的仓库决策。
 
+## 2026-05-28: 窗口化任务与主会话轻量调度
+
+- Status: accepted
+- Context: review 指出 `.my-project/TASKS.jsonl` 可能膨胀成默认上下文热点，durable 文件缺少软预算，`context_budget` 配置未实际参与 validation；用户同时确认 Speckit 长步骤本身不需要拆分，但主会话不应吞掉大部头步骤文件。
+- Decision: `TASKS.jsonl` 改为 active window 派生活动集，完整任务继续以 `specs/<feature>/tasks.md` 为准；治理预算从 `.harness/state.json.context_budget` 读取；DECISIONS/RUNBOOK/SESSION_SUMMARY/lessons 增加 soft cap warning 与“索引 + 最近有效条目 + 归档”规则；Codex/OpenCode profile 明确主会话只做调度，完整 artifact 由 skill、command 或 subagent 执行。
+- Rationale: 这样能在默认读集膨胀前控制入口大小，同时保留完整事实源和长期历史，不把 Speckit 每轮一次的步骤文件错误纳入 wrapper budget。
+- Consequences: checklist 也改为 active/superseded/archive 模式；review/QA/implementation gate 默认只扫描 active checklist。
+
 ## 2026-05-27: 以 Harness canonical 模板取代旧双轨
 
 - Status: accepted
@@ -10,6 +18,22 @@
 - Rationale: 单一主线更易维护，也让后续 goal、skill testing、reviewer 和多角色 subagent 体系可以直接落在同一套 durable facts 上。
 - Alternatives considered: 保留双轨并只调整默认导出，或继续让用户通过额外参数显式选择。
 - Consequences: manifests、profiles、CLI help、README、root AGENTS 和 adapter docs 必须收敛到单一命名；旧项目迁移仍通过 audit 文档和脚本辅助，而不是自动覆盖用户项目。
+
+## 2026-05-28: 本地 checkout 优先导出并安全初始化 managed block hashes
+
+- Status: accepted
+- Context: 开发者在仓库内直接运行 `./init-my-project` 时，若默认 clone 远端，会误以为正在验证本地改动；同时 fresh export 的 `managed_block_hashes` 为空，会让漂移保护直到手动 init 后才生效。
+- Decision: 模板来源优先级改为：显式 `--local-source` / `--repo` / `--ref` > 已安装 bundle > 当前 checkout > 默认远端 clone。fresh export 在没有跳过文件时自动运行 `python3 .my-project/scripts/harness.py init`；若导出保留了已有文件，则跳过自动 init，并在 validation 中提示手动审阅后再 init。
+- Rationale: 这样让开发验证符合直觉，同时避免把已有项目的未审阅文件误登记为受控基线。
+- Consequences: bundle 安装路径仍优先使用 bundle；开发路径直接使用当前 checkout。validation 对空 `managed_block_hashes` 给 warning，而不是 blocker。
+
+## 2026-05-27: Closeout、AGENTS 与 feature 状态以 profile 和 Harness state 为准
+
+- Status: accepted
+- Context: 新框架成为 canonical 后，fresh 项目、minimal/common profile 和多 feature 项目暴露出三类风险：无 feature 时 closeout 不可运行；common AGENTS 泄漏 Codex/Speckit 专属规则；feature 路径解析可能被 Spec Kit 脚本或目录排序带偏。
+- Decision: `harness.py closeout` 拆为 session closeout 与 feature closeout，并由 `current_feature` 自动分派；`init-files/common/AGENTS.md` 保持工具中立，Codex/OpenCode 使用 profile 专属 AGENTS；feature 路径在 feature 阶段以 `.harness/state.json.current_feature` 为 canonical，Spec Kit 结果只用于 sync 或一致性校验。
+- Rationale: fresh bootstrap、治理文档修改和非 feature 小改动都需要合法收尾路径；minimal/common 不应导出无法执行的 skill/command 规则；多 feature 或迁移项目必须避免写错 feature 目录。
+- Consequences: full manifest 改为通过 `extends` 声明增量；legacy 根目录治理文件在 validation 中降级为 warning；Harness hooks 增加可执行 runner，避免 mandatory hook 只停留在提示词层。
 
 ## 2026-05-27: 引入 goal、skill testing、reviewer 与业务角色层
 

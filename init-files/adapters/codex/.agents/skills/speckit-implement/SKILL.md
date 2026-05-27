@@ -18,6 +18,8 @@ $ARGUMENTS
 
 ## 执行前检查
 
+先运行 `python3 .my-project/scripts/harness.py run-hook before_implement`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 **检查 extension hooks（在 implementation 之前）**：
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_implement` key
@@ -44,7 +46,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
     
     Wait for the result of the hook command before proceeding to the Outline.
     ```
@@ -55,8 +57,9 @@ $ARGUMENTS
 1. 在仓库根目录运行 `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks`，并解析 `FEATURE_DIR` 和 `AVAILABLE_DOCS` 列表。所有路径都必须是绝对路径。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
 
 2. **检查 checklists 状态**（如果存在 `FEATURE_DIR/checklists/`）：
-   - 扫描 `checklists/` 目录下的全部 checklist 文件
-   - 对每个 checklist 统计：
+   - 只扫描 active checklist：`checklists/current.md`，以及 `checklists/` 根目录下未标记 `Superseded: true` 的 `.md` 文件
+   - 跳过 `checklists/archive/` 和已 superseded 的 checklist；它们只作为历史记录，不参与 implementation gate
+   - 对每个 active checklist 统计：
      - Total items：匹配 `- [ ]`、`- [X]` 或 `- [x]` 的所有行
      - Completed items：匹配 `- [X]` 或 `- [x]` 的行
      - Incomplete items：匹配 `- [ ]` 的行
@@ -175,7 +178,7 @@ $ARGUMENTS
 
 Note: This command assumes a complete task breakdown exists in tasks.md. If tasks are incomplete or missing, suggest running `/speckit-tasks` first to regenerate the task list.
 
-10. **检查 extension hooks**：完成校验后，检查项目根目录下是否存在 `.specify/extensions.yml`。
+10. **检查 extension hooks**：完成校验后，先运行 `python3 .my-project/scripts/harness.py run-hook after_implement`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。再检查项目根目录下是否存在 `.specify/extensions.yml`。
     - If it exists, read it and look for entries under the `hooks.after_implement` key
     - If the YAML cannot be parsed or is invalid, skip hook checking silently and continue normally
     - Filter out hooks where `enabled` is explicitly `false`. Treat hooks without an `enabled` field as enabled by default.
@@ -200,6 +203,6 @@ Note: This command assumes a complete task breakdown exists in tasks.md. If task
 
         **Automatic Hook**: {extension}
         Executing: `/{command}`
-        EXECUTE_COMMAND: {command}
+        EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
         ```
     - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently

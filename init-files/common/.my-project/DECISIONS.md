@@ -11,7 +11,7 @@
 
 ## Decisions
 
-新决策写在旧决策上方，确保最新上下文始终可见。
+新决策写在旧决策上方，确保最新上下文始终可见；只保留索引和最近有效条目，superseded 细节归档。
 
 ### YYYY-MM-DD: Decision Title
 

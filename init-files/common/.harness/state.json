@@ -51,7 +51,11 @@
     "wrapper_max_tokens": 240,
     "governance_target_tokens": 1800,
     "governance_hard_tokens": 3000,
-    "max_governance_artifacts": 5
+    "max_governance_artifacts": 5,
+    "tasks_active_window": 10,
+    "manual_tasks_active_window": 20,
+    "durable_soft_tokens": 1200,
+    "durable_recent_entries": 20
   },
   "managed_block_hashes": {}
 }

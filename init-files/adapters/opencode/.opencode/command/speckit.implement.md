@@ -12,6 +12,8 @@ $ARGUMENTS
 
 ## 执行前检查
 
+先运行 `python3 .my-project/scripts/harness.py run-hook before_implement`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
+
 **检查 extension hooks（在 implementation 之前）**：
 - 检查项目根目录下是否存在 `.specify/extensions.yml`
 - 如果存在，读取它并查找 `hooks.before_implement` 下的条目
@@ -38,7 +40,7 @@ $ARGUMENTS
 
     **Automatic Pre-Hook**: {extension}
     Executing: `/{command}`
-    EXECUTE_COMMAND: {command}
+    EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
     
      在继续执行下方 Outline 之前，先等待该 hook 命令的结果。
     ```
@@ -49,8 +51,9 @@ $ARGUMENTS
 1. 在仓库根目录运行 `.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks`，并解析 `FEATURE_DIR` 和 `AVAILABLE_DOCS` 列表。所有路径都必须是绝对路径。对于像 `I'm Groot` 这种带单引号的参数，请使用转义写法，例如 `'I'\''m Groot'`（如果可以，也可直接使用双引号：`"I'm Groot"`）。
 
 2. **检查 checklists 状态**（如果存在 `FEATURE_DIR/checklists/`）：
-   - Scan all checklist files in the checklists/ directory
-   - For each checklist, count:
+   - 只扫描 active checklist：`checklists/current.md`，以及 `checklists/` 根目录下未标记 `Superseded: true` 的 `.md` 文件
+   - 跳过 `checklists/archive/` 和已 superseded 的 checklist；它们只作为历史记录，不参与 implementation gate
+   - For each active checklist, count:
      - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
      - Completed items: Lines matching `- [X]` or `- [x]`
      - Incomplete items: Lines matching `- [ ]`
@@ -169,7 +172,7 @@ $ARGUMENTS
 
 注意：该命令假定 `tasks.md` 中已经存在完整的任务拆解。如果任务不完整或缺失，应建议先运行 `/speckit.tasks` 重新生成任务列表。
 
-10. **检查 extension hooks**：完成校验后，检查项目根目录下是否存在 `.specify/extensions.yml`。
+10. **检查 extension hooks**：完成校验后，先运行 `python3 .my-project/scripts/harness.py run-hook after_implement`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。再检查项目根目录下是否存在 `.specify/extensions.yml`。
      - 如果存在，读取它并查找 `hooks.after_implement` 下的条目
      - 如果 YAML 无法解析或内容无效，静默跳过 hook 检查并正常继续
      - 过滤掉 `enabled` 被显式设置为 `false` 的 hook。没有 `enabled` 字段的 hook 默认视为启用。
@@ -194,6 +197,6 @@ $ARGUMENTS
 
         **Automatic Hook**: {extension}
         Executing: `/{command}`
-        EXECUTE_COMMAND: {command}
+        EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
         ```
      - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过

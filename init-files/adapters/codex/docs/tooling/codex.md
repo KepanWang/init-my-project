@@ -12,12 +12,14 @@
 
 若当前步骤属于 `specify / clarify / plan / tasks / analyze`，主会话必须显式调用对应 skill：`$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks`、`$speckit-analyze`。不要把这些阶段降级为普通的“做个 plan”或“列个 task list”。
 
+主会话是 router/CEO，不是长上下文 worker；默认产物是派工、阶段判断、风险判断和 closeout。完整 `spec.md`、`plan.md`、`tasks.md` 或 Speckit 长步骤文件由对应 skill/subagent 读取。
+
 ## Core Shape
 
 - 不导出外部 `run-worker.sh`、`run-cto-loop.sh` 这类 CLI 子进程脚本。
 - 主会话默认扮演 CEO/orchestrator。
 - `specs/<feature>/tasks.md` 是任务唯一 canonical source。
-- `.my-project/TASKS.jsonl` 只是派生活动工作集。
+- `.my-project/TASKS.jsonl` 只保留 active window 派生活动工作集。
 - 项目管理文件统一在 `.my-project/`。
 
 ## Recommended Flow
@@ -62,7 +64,7 @@
 - active goal 写入 `.my-project/goals/active.md`；被替代或完成后归档到 `.my-project/goals/history.md`
 - 人工验收反馈写入 `.harness/intake/review-feedback.md`
 - 进入 implement 前，确保 `python3 .my-project/scripts/harness.py ensure-tasks` 可通过
-- 结束一轮实现后，运行 `python3 .my-project/scripts/harness.py closeout`
+- 结束一轮工作后，运行 `python3 .my-project/scripts/harness.py closeout`；无 current feature 时它执行 session closeout，有 current feature 时执行 feature closeout
 
 ## Skills
 
@@ -74,3 +76,5 @@
 - `$session-handoff`：仅在需要时生成 handoff
 - `$memory-update` / `$experience-capture`：沉淀 durable knowledge
 - `$project-index`：读取或更新 `.my-project/raw/`
+
+`$autopilot` 只负责调度循环；大范围实现、review、QA 或文档修订应交给对应角色并读取其返回摘要。
