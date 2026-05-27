@@ -2,6 +2,8 @@
 description: "Run automatic closeout after implementation"
 ---
 
-Before running the script, update any new durable decision, runbook note, lesson, `progress.md`, `handoff.md`, and `SESSION_SUMMARY.md` details discovered during this implementation loop.
+Before running the script, update any new durable decision, runbook note, lesson, `progress.md`, and `.my-project/SESSION_SUMMARY.md` details discovered during this implementation loop.
 
-Then run `python3 scripts/harness.py closeout`.
+If session-check indicates a real handoff is needed, update `handoff.md` first. Otherwise do not create one just for routine closeout.
+
+Then run `python3 .my-project/scripts/harness.py closeout`.

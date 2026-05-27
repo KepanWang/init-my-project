@@ -1,4 +1,4 @@
 type: opencode-full
-description: OpenCode Harness V2 profile，加上预览部署占位内容。默认 profile 仍是 opencode。
+description: OpenCode full profile，在 opencode 基础上额外导出预览部署占位内容。
 manifest: manifests/opencode-full.json
 full: true

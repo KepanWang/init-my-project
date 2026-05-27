@@ -1,0 +1,3 @@
+type: common
+description: 核心 Harness 项目框架，包含 .harness、.my-project、workflows、docs 和治理脚本。
+manifest: manifests/common.json

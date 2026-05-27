@@ -29,11 +29,11 @@ usage() {
   local script_name
   script_name="$(basename "$0")"
   printf '%s\n' \
-    'Harness V2 导出语义：' \
+    'Harness 导出语义：' \
     '' \
-    '  init-my-project <target> [profile] [--v2]' \
+    '  init-my-project <target> [profile]' \
     '    # 作用：导出 canonical 文档、.harness 状态、workflows、adapter scaffold，以及 profile 对应的 IDE 使用指南。' \
-    '    # 默认 profile：opencode。若工作环境是 Codex App / CLI，必须显式使用 codex 或 codex-full。' \
+    '    # 默认 profile：opencode。若工作环境是 Codex App / CLI，请显式使用 codex 或 codex-full。' \
     '' \
     '状态机阶段：' \
     '    ↓' \
@@ -46,15 +46,14 @@ usage() {
     '    # 自动同步：after_specify / after_plan / after_tasks / after_implement 会自动同步 durable facts 和 closeout。' \
     '' \
     '关键导出结果：' \
-    '  - V1 / 通用 facts：AGENTS.md、PROJECT.md、DECISIONS.md、RUNBOOK.md、TASKS.jsonl、SESSION_SUMMARY.md' \
-    '  - V2 / Codex facts：AGENTS.md、.harness/*、.my-project/{PROJECT,DECISIONS,RUNBOOK,TASKS,SESSION_SUMMARY}.md' \
-    '  - V2 / Codex validation：.my-project/scripts/harness.py、validate-governance.sh、validate.sh' \
-    '  - tooling guide：docs/tooling/opencode.md 或 Codex V2 的 .my-project/docs/tooling/codex.md' \
+    '  - project facts：AGENTS.md、.harness/*、.my-project/{PROJECT,DECISIONS,RUNBOOK,TASKS,SESSION_SUMMARY}.md' \
+    '  - validation：.my-project/scripts/harness.py、validate-governance.sh、validate.sh' \
+    '  - tooling guide：.my-project/docs/tooling/opencode.md 或 .my-project/docs/tooling/codex.md' \
     '' \
     '推荐使用要点：' \
     '  - accepted discovery 必须写入 .harness/intake/discovery.md，再进入 /speckit.specify。' \
-    '  - V2 中 durable 项目文件默认位于 .my-project/，对应 HARNESS 区块由 hook 与 .my-project/scripts/harness.py 维护。' \
-    '  - V2 中 lessons 默认位于 .my-project/memory/lessons-learned.md。' \
+    '  - durable 项目文件默认位于 .my-project/，对应 HARNESS 区块由 hook 与 .my-project/scripts/harness.py 维护。' \
+    '  - lessons 默认位于 .my-project/memory/lessons-learned.md。' \
     '' \
     "用法：${script_name} <target-directory> [profile] [options]" \
     '    ↓' \
@@ -66,14 +65,12 @@ usage() {
     "  ${script_name} ." \
     "  ${script_name} /path/to/project opencode-full --force" \
     "  ${script_name} . codex --no-git-init" \
-    "  ${script_name} . codex --v2 --no-git-init" \
     '' \
     '选项：' \
     '  --type TYPE        显式指定导出 profile；会覆盖位置参数中的 profile' \
     '                     可选值：minimal、common、opencode、codex、opencode-full、codex-full' \
     '                     默认仍是 opencode；Codex App / CLI 请显式选择 codex 或 codex-full' \
-    '                     opencode/codex 导出各自唯一的 docs/tooling 指南，不会同时导出两份' \
-    '  --v2              启用 Codex V2 脚手架；仅支持 codex 或 codex-full' \
+    '                     opencode/codex 导出各自唯一的 tooling 指南，不会同时导出两份' \
     '  --target DIR       目标目录' \
     "  --repo URL         要 clone 的模板仓库（默认：${DEFAULT_TEMPLATE_REPO}）" \
     "  --ref REF          模板仓库使用的分支、tag 或 commit（默认：${DEFAULT_TEMPLATE_REF}）" \
@@ -106,7 +103,6 @@ git_init=1
 project_name=""
 stack="generic"
 full=0
-v2=0
 positional_count=0
 
 if [[ -n "${INIT_MY_PROJECT_REPO+x}" ]]; then
@@ -197,10 +193,6 @@ while [[ $# -gt 0 ]]; do
       full=1
       shift
       ;;
-    --v2)
-      v2=1
-      shift
-      ;;
     -h|--help)
       usage
       exit 0
@@ -265,21 +257,6 @@ if [[ ${full} -eq 1 ]]; then
 fi
 
 display_type="${type}"
-if [[ ${v2} -eq 1 ]]; then
-  case "${type}" in
-    codex)
-      type="codex-v2"
-      ;;
-    codex-full)
-      type="codex-full-v2"
-      ;;
-    *)
-      printf '%s\n' '--v2 仅支持 codex 或 codex-full profile' >&2
-      exit 1
-      ;;
-  esac
-  display_type="${display_type} --v2"
-fi
 
 manifest_file="${manifest_dir}/${type}.json"
 
@@ -288,9 +265,6 @@ if [[ ! -f "${manifest_file}" ]]; then
   printf '可用 profile：\n' >&2
   for file in "${manifest_dir}"/*.json; do
     profile_name="$(basename "${file}" .json)"
-    if [[ "${profile_name}" == *-v2 ]]; then
-      continue
-    fi
     printf '  %s\n' "${profile_name}" >&2
   done
   exit 1

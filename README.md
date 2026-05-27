@@ -18,16 +18,17 @@
 1. 从仓库内容直接导出项目模板
 2. 从仓库提供的安装文件安装 `init-my-project` 系统命令
 
-## Harness V2 导出结果
+## Harness 导出结果
 
-新模板默认导出的是一套状态机式 harness，而不只是文档脚手架：
+模板默认导出的是一套状态机式 harness，而不只是文档脚手架：
 
-- canonical 文档只保留 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md`
+- canonical 项目资料统一放在 `.my-project/`，根目录只保留高频入口 `AGENTS.md`
 - 机器状态统一写入 `.harness/state.json`
 - accepted discovery 统一写入 `.harness/intake/discovery.md`
-- 只保留 `memory-bank/lessons-learned.md`，不再默认导出旧的 projectbrief / active-context / tech-context / decision-log
-- `scripts/harness.py` 和 `scripts/validate-governance.sh` 负责 state sync、治理门禁和 closeout 校验
-- profile 专属 IDE 使用指南只导出一份，并放在 `docs/tooling/`
+- active goal 写入 `.my-project/goals/active.md`，历史目标写入 `.my-project/goals/history.md`
+- lessons 默认位于 `.my-project/memory/lessons-learned.md`
+- `.my-project/scripts/harness.py` 和 `.my-project/scripts/validate-governance.sh` 负责 state sync、治理门禁和 closeout 校验
+- profile 专属 IDE 使用指南只导出一份，并放在 `.my-project/docs/tooling/`
 
 ## 命令与 Profile
 
@@ -42,7 +43,8 @@ init-my-project <target> [profile] [options]
 - 第二个位置参数是 profile，可选，默认 `opencode`。
 - 常用 profile：`minimal`、`common`、`opencode`、`codex`、`opencode-full`、`codex-full`。
 - 如果你的实际工作环境是 Codex App 或 Codex CLI，必须显式使用 `codex` 或 `codex-full`；默认 profile 不会自动切换。
-- 现有参数语义保持不变；bundle 安装只改变安装方式，不改变 CLI 参数。
+- 旧的额外版本选择参数已不再需要；现在 `codex` / `codex-full` 直接导出 canonical 框架。
+- bundle 安装只改变安装方式，不改变 profile 选择方式。
 
 常用选项：
 - `--dry-run`：只预览，不落盘。

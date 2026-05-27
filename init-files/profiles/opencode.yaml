@@ -1,3 +1,3 @@
 type: opencode
-description: 通用 Harness V2 框架，加上 vendored OpenCode Spec Kit scaffold、command adapters 和 OpenCode 使用指南。默认 profile 仍是 opencode。
+description: OpenCode profile，导出 canonical Harness 项目框架、vendored OpenCode Spec Kit scaffold、command adapters 和 OpenCode 使用指南。
 manifest: manifests/opencode.json

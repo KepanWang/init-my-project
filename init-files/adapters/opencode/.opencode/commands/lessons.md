@@ -3,7 +3,7 @@ description: Extract learning candidates from current work
 agent: plan
 ---
 
-Follow `workflows/lessons.md`.
+Follow `.my-project/workflows/lessons.md`.
 
 Propose destinations. Do not promote every lesson into `AGENTS.md`.
 

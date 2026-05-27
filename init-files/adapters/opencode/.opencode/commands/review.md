@@ -3,7 +3,7 @@ description: 审查变更的正确性与风险
 agent: plan
 ---
 
-遵循 `workflows/review.md`。
+遵循 `.my-project/workflows/review.md`。
 
 尽量给 findings 标注文件和行号，并按优先级排序。
 

@@ -1,0 +1,31 @@
+{
+  "project": {
+    "project": ".my-project/PROJECT.md",
+    "decisions": ".my-project/DECISIONS.md",
+    "runbook": ".my-project/RUNBOOK.md",
+    "tasks_jsonl": ".my-project/TASKS.jsonl",
+    "session_summary": ".my-project/SESSION_SUMMARY.md",
+    "lessons": ".my-project/memory/lessons-learned.md",
+    "goals_root": ".my-project/goals",
+    "active_goal": ".my-project/goals/active.md",
+    "goal_history": ".my-project/goals/history.md",
+    "raw_root": ".my-project/raw",
+    "workflow_root": ".my-project/workflows",
+    "workflow_docs_root": ".my-project/docs/workflow",
+    "skill_tests_root": ".my-project/skill-tests",
+    "tooling_root": ".my-project/docs/tooling",
+    "roles_root": ".my-project/docs/roles",
+    "scripts_root": ".my-project/scripts"
+  },
+  "harness": {
+    "state": ".harness/state.json",
+    "pending_review": ".harness/pending-review.md",
+    "intake_discovery": ".harness/intake/discovery.md",
+    "intake_review_feedback": ".harness/intake/review-feedback.md"
+  },
+  "commands": {
+    "harness": "python3 .my-project/scripts/harness.py",
+    "validate_all": "./.my-project/scripts/validate.sh",
+    "validate_governance": "./.my-project/scripts/validate-governance.sh"
+  }
+}

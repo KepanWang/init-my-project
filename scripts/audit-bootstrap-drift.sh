@@ -30,18 +30,20 @@ printf 'Audit target: %s\n' "${target_dir}"
 printf '\nCore harness files\n'
 check_file ".harness/state.json"
 check_file ".harness/intake/discovery.md"
+check_file ".harness/intake/review-feedback.md"
 check_file ".harness/pending-review.md"
-check_file "scripts/harness.py"
-check_file "scripts/validate-governance.sh"
+check_file ".my-project/scripts/harness.py"
+check_file ".my-project/scripts/validate-governance.sh"
 
 printf '\nCanonical docs\n'
 check_file "AGENTS.md"
-check_file "PROJECT.md"
-check_file "DECISIONS.md"
-check_file "TASKS.jsonl"
-check_file "SESSION_SUMMARY.md"
-check_file "RUNBOOK.md"
-check_file "memory-bank/lessons-learned.md"
+check_file ".my-project/PROJECT.md"
+check_file ".my-project/DECISIONS.md"
+check_file ".my-project/TASKS.jsonl"
+check_file ".my-project/SESSION_SUMMARY.md"
+check_file ".my-project/RUNBOOK.md"
+check_file ".my-project/memory/lessons-learned.md"
+check_file ".my-project/goals/active.md"
 
 printf '\nLegacy memory files\n'
 for rel in "${legacy_files[@]}"; do
@@ -54,22 +56,22 @@ for rel in "${legacy_files[@]}"; do
 done
 
 printf '\nTooling guides\n'
-opencode_doc="${target_dir}/docs/tooling/opencode.md"
-codex_doc="${target_dir}/docs/tooling/codex.md"
+opencode_doc="${target_dir}/.my-project/docs/tooling/opencode.md"
+codex_doc="${target_dir}/.my-project/docs/tooling/codex.md"
 if [[ -f "${opencode_doc}" && -f "${codex_doc}" ]]; then
-  printf 'CONFLICT docs/tooling exports both opencode.md and codex.md\n'
+  printf 'CONFLICT .my-project/docs/tooling exports both opencode.md and codex.md\n'
   status=1
 elif [[ -f "${opencode_doc}" ]]; then
-  printf 'OK       docs/tooling/opencode.md\n'
+  printf 'OK       .my-project/docs/tooling/opencode.md\n'
 elif [[ -f "${codex_doc}" ]]; then
-  printf 'OK       docs/tooling/codex.md\n'
+  printf 'OK       .my-project/docs/tooling/codex.md\n'
 else
   printf 'WARN     no profile-specific tooling guide found\n'
 fi
 
-if [[ -x "${target_dir}/scripts/validate-governance.sh" ]]; then
+if [[ -x "${target_dir}/.my-project/scripts/validate-governance.sh" ]]; then
   printf '\nRunning governance validator\n'
-  if ! (cd "${target_dir}" && ./scripts/validate-governance.sh); then
+  if ! (cd "${target_dir}" && ./.my-project/scripts/validate-governance.sh); then
     status=1
   fi
 fi

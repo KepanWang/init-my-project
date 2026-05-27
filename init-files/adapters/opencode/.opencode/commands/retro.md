@@ -3,7 +3,7 @@ description: Run a feature or milestone retrospective
 agent: plan
 ---
 
-Follow `workflows/retro.md`.
+Follow `.my-project/workflows/retro.md`.
 
 Separate process improvements from durable project rules.
 

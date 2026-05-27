@@ -9,9 +9,9 @@
 ## 项目摘要
 
 - 名称: init-my-project
-- 目的: 维护可复用 bootstrap 文件和导出脚本，用于初始化带 Harness V2 状态机的 AI 协作开发项目。
+- 目的: 维护可复用 bootstrap 文件和导出脚本，用于初始化带 Harness 状态机的 AI 协作开发项目。
 - 主要用户: 使用 OpenCode、Codex 或相关 AI 编程工具，并希望直接导出 scaffold 而不重复运行 `specify init` 的开发者。
-- 主要产出: 按 profile 生成安全的 canonical 文档、`.harness` 状态、vendored scaffold 和单一 IDE 使用指南，默认不覆盖用户已有工作。
+- 主要产出: 按 profile 生成安全的 `AGENTS.md`、`.harness`、`.my-project` durable facts、vendored scaffold、角色章程和单一 IDE 使用指南，默认不覆盖用户已有工作。
 
 ## 范围
 
@@ -40,11 +40,11 @@
 
 ## 仓库结构
 
-- `init-files/common/`: 可复用项目规则、memory 模板、workflows、文档与脚本。
-- `init-files/common/.harness/`: accepted discovery intake、pending review 与 state 模板。
-- `init-files/common/docs/workflow/constitution-seed.md`: 生成项目中 `/speckit.constitution` 的默认输入。
+- `init-files/common/`: 可复用项目规则、`.harness`、`.my-project` durable facts、goals、workflows、文档与脚本。
+- `init-files/common/.harness/`: accepted discovery intake、review feedback intake、pending review 与 state 模板。
+- `init-files/common/.my-project/docs/workflow/constitution-seed.md`: 生成项目中 `/speckit.constitution` 的默认输入。
 - `init-files/adapters/`: 工具专属 wrapper 与 vendored scaffold。
-- `init-files/adapters/*/docs/tooling/`: profile 专属使用指南，只导出当前 profile 对应的一份。
+- `init-files/adapters/*/docs/tooling/`: profile 专属使用指南，导出到 `.my-project/docs/tooling/`，只导出当前 profile 对应的一份。
 - `init-files/manifests/`: 便于脚本处理的复制清单。
 - `init-files/profiles/`: 面向人的 profile 描述文件。
 - `README.md`: 面向使用者的仓库入口说明，包含仓库导出、bundle 安装与 tarball 安装方式。
@@ -71,7 +71,7 @@
 - 第二个位置参数为 profile，默认 `opencode`。
 - Codex 环境不会自动切换 profile；用户必须显式选择 `codex` 或 `codex-full`。
 - 默认执行 Git 初始化；Spec Kit scaffold 从 vendored profile 模板直接导出。
-- 导出后的 durable project facts 默认收敛到 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md` 和 `.harness/state.json`。
+- 导出后的 durable project facts 默认收敛到 `AGENTS.md`、`.harness/state.json` 和 `.my-project/` 下的 project facts。
 - 复制安装后的系统命令应优先使用随 bundle 一起部署的 `init-files/`，而不是依赖当前仓库路径。
 - tarball 分发场景下，应同时提供 bundle 包和与之同目录的 `install-from-tarball.sh`，以支持目标机单命令安装。
 - common workflows 保持工具中立。

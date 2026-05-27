@@ -1,21 +1,27 @@
 {
   "name": "minimal",
-  "description": "仅包含 canonical 文档、harness 状态和最小操作规则。",
+  "description": "仅包含 canonical AGENTS、.harness、.my-project durable facts 和最小治理脚本。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
-    {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
-    {"src": "common/DECISIONS.md", "dest": "DECISIONS.md"},
-    {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
-    {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
-    {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"},
     {"src": "common/.harness", "dest": ".harness"},
-    {"src": "common/memory-bank/lessons-learned.md", "dest": "memory-bank/lessons-learned.md"},
-    {"src": "common/scripts/harness.py", "dest": "scripts/harness.py"},
-    {"src": "common/scripts/validate-governance.sh", "dest": "scripts/validate-governance.sh"}
+    {"src": "common/.my-project/PROJECT.md", "dest": ".my-project/PROJECT.md"},
+    {"src": "common/.my-project/DECISIONS.md", "dest": ".my-project/DECISIONS.md"},
+    {"src": "common/.my-project/RUNBOOK.md", "dest": ".my-project/RUNBOOK.md"},
+    {"src": "common/.my-project/TASKS.jsonl", "dest": ".my-project/TASKS.jsonl"},
+    {"src": "common/.my-project/SESSION_SUMMARY.md", "dest": ".my-project/SESSION_SUMMARY.md"},
+    {"src": "common/.my-project/path-registry.json", "dest": ".my-project/path-registry.json"},
+    {"src": "common/.my-project/memory", "dest": ".my-project/memory"},
+    {"src": "common/.my-project/goals", "dest": ".my-project/goals"},
+    {"src": "common/.my-project/skill-tests", "dest": ".my-project/skill-tests"},
+    {"src": "common/.my-project/workflows/discovery.md", "dest": ".my-project/workflows/discovery.md"},
+    {"src": "common/.my-project/workflows/goal-setting.md", "dest": ".my-project/workflows/goal-setting.md"},
+    {"src": "common/.my-project/scripts/harness.py", "dest": ".my-project/scripts/harness.py"},
+    {"src": "common/.my-project/scripts/validate-governance.sh", "dest": ".my-project/scripts/validate-governance.sh"}
   ],
   "next_steps": [
-    "先阅读 AGENTS.md、PROJECT.md 和 .harness/state.json。",
-    "使用 discovery workflow 形成 accepted discovery，并同步到 PROJECT.md。",
+    "先阅读 AGENTS.md、.harness/state.json 和 .my-project/SESSION_SUMMARY.md。",
+    "如需启动可持续目标，先用 goal-setting workflow 定义目标，再视需要调用 Codex goal 能力。",
+    "使用 discovery workflow 形成 accepted discovery，并同步到 .my-project/PROJECT.md。",
     "把占位命令替换为真实项目命令。"
   ]
 }

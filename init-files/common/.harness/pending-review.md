@@ -1,6 +1,6 @@
 # Pending Review
 
-记录 harness 不能安全自动提升的候选项。清空此文件前，先把条目提升到 `DECISIONS.md`、`RUNBOOK.md`、`memory-bank/lessons-learned.md` 或人工拒绝。
+这里是 durable knowledge 的 staging 区。Harness 不能安全自动归类的候选项先进入这里；closeout 前必须处理完。
 
 <!-- HARNESS:BEGIN pending-review -->
 - None.

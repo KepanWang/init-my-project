@@ -2,6 +2,23 @@
 
 在此记录长期有效的仓库决策。
 
+## 2026-05-27: 以 Harness canonical 模板取代旧双轨
+
+- Status: accepted
+- Context: 新一代 `.harness` + `.my-project` 框架已成为实际使用中的主框架；继续维护双轨 source tree、profile 和额外选择参数会让文档和导出结果产生重复心智负担。
+- Decision: 将 `.harness` + `.my-project` + Speckit + Codex subagent 协作模型提升为默认 canonical 模板；`codex` / `codex-full` 直接导出该框架，不再需要额外版本参数或独立 manifest。
+- Rationale: 单一主线更易维护，也让后续 goal、skill testing、reviewer 和多角色 subagent 体系可以直接落在同一套 durable facts 上。
+- Alternatives considered: 保留双轨并只调整默认导出，或继续让用户通过额外参数显式选择。
+- Consequences: manifests、profiles、CLI help、README、root AGENTS 和 adapter docs 必须收敛到单一命名；旧项目迁移仍通过 audit 文档和脚本辅助，而不是自动覆盖用户项目。
+
+## 2026-05-27: 引入 goal、skill testing、reviewer 与业务角色层
+
+- Status: accepted
+- Context: Harness 已能治理 discovery/spec/plan/tasks/implement，但目标设定、skill 行为验证、独立 review、产品/架构/客户视角角色还不够清晰。
+- Decision: 模板新增 goal-setting workflow 与 `.my-project/goals/`，新增 using-harness / goal-setting / skill-development skills，明确 reviewer subagent，并补充 CEO、product-manager、cto、customer-manager、engineer、tester、reviewer 等角色章程。
+- Rationale: 主会话应长期保持 CEO/orchestrator 方向感，具体判断和验证交给 subagent；skill 更新应通过 subagent/独立会话测试触发行为，减少主流程上下文污染。
+- Consequences: 后续框架更新必须说明在哪个环节生效、如何进入 durable facts，以及会影响哪些后续 workflow。
+
 ## 2026-05-09: Spec Kit 刷新以最新稳定 release 为落库基线，并只翻译上游增量
 
 - Status: accepted
@@ -12,15 +29,15 @@
 - Consequences: 每次刷新都应记录“侦测基线”和“落库基线”，并同步更新 adapter 文档、共享脚本与 `.specify` 元数据；若 upstream 只改内部实现而未改用户可读文档，可只刷新脚本和 metadata。
 - Follow-up: 把“抓取 upstream、生成 scaffold、做官方基线 diff、映射到中文文档并更新元数据”的步骤提炼为仓库内 skill 或维护脚本。
 
-## 2026-05-09: 收敛为 Harness V2 canonical 文档与机器状态
+## 2026-05-09: 收敛为 Harness canonical 文档与机器状态
 
 - Status: accepted
 - Context: 真实项目使用表明，旧的 `memory-bank/projectbrief.md`、`product-context.md`、`active-context.md`、`tech-context.md`、`decision-log.md` 很难持续维护，且容易与 `PROJECT.md`、`SESSION_SUMMARY.md`、`DECISIONS.md` 产生重复和漂移。
-- Decision: 新模板默认只保留 `AGENTS.md`、`PROJECT.md`、`DECISIONS.md`、`RUNBOOK.md`、`TASKS.jsonl`、`SESSION_SUMMARY.md` 作为 canonical 文档，并引入 `.harness/state.json`、`.harness/intake/discovery.md`、`.harness/pending-review.md` 作为机器状态和门禁入口。`memory-bank` 默认只保留 `lessons-learned.md`。
+- Decision: 新模板默认只在根目录保留 `AGENTS.md`，项目资料收敛到 `.my-project/PROJECT.md`、`.my-project/DECISIONS.md`、`.my-project/RUNBOOK.md`、`.my-project/TASKS.jsonl`、`.my-project/SESSION_SUMMARY.md`，并引入 `.harness/state.json`、`.harness/intake/discovery.md`、`.harness/intake/review-feedback.md`、`.harness/pending-review.md` 作为机器状态和门禁入口。lessons 默认位于 `.my-project/memory/lessons-learned.md`。
 - Rationale: 这样可以减少文档冲突，把 durable facts 收敛到少量主档，并让 hooks 与治理脚本拥有清晰、可验证的写入目标。
 - Alternatives considered: 保留完整 memory-bank 并依赖人工维护，或继续把中间状态留在聊天历史中。
 - Consequences: manifests、README、CLI help、workflow wrappers、adapter hooks 和治理脚本都必须同步更新；旧项目首版只提供审计和迁移说明，不自动改写。
-- Follow-up: 为 opencode/codex profile 导出 profile 专属 `docs/tooling/*.md`，并提供 `scripts/audit-bootstrap-drift.sh` 与 `docs/harness-v2-migration.md`。
+- Follow-up: 为 opencode/codex profile 导出 profile 专属 tooling guide，并提供 `scripts/audit-bootstrap-drift.sh` 与 `docs/harness-migration.md`。
 
 ## 2026-04-29: 使用 `init-my-project` 作为安装命令
 

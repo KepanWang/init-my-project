@@ -18,7 +18,7 @@
 - Lint command:
 - Format command:
 - Build command:
-- Validate command: ./scripts/validate.sh
+- Validate command: ./.my-project/scripts/validate.sh
 - External services:
 - Deployment target:
 - Security/guardrails:

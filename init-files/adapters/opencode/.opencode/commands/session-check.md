@@ -3,7 +3,7 @@ description: Decide whether to continue or create a handoff
 agent: plan
 ---
 
-Follow `workflows/session-check.md`.
+Follow `.my-project/workflows/session-check.md`.
 
 Report one category: `continue`, `handoff-recommended`, `handoff-required`, or `blocked`.
 

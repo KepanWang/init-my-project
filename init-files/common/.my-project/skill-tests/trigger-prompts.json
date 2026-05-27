@@ -1,0 +1,15 @@
+{
+  "skill_tests": [],
+  "schema": {
+    "skill": "skill name",
+    "cases": [
+      {
+        "id": "natural-001",
+        "type": "natural|explicit|pressure",
+        "prompt": "realistic user prompt",
+        "expected": "skill should trigger before action",
+        "result": "pending"
+      }
+    ]
+  }
+}

@@ -201,6 +201,13 @@ hooks:
     description: Auto-commit after checklist generation
     condition: null
   after_analyze:
+  - extension: harness
+    command: speckit.harness.sync.analyze
+    enabled: true
+    optional: false
+    prompt: Execute speckit.harness.sync.analyze?
+    description: Synchronize analysis findings after analysis
+    condition: null
   - extension: git
     command: speckit.git.commit
     enabled: true

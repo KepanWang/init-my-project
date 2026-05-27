@@ -3,7 +3,7 @@ description: 根据经验和复盘更新项目 memory
 agent: build
 ---
 
-遵循 `workflows/update-memory.md`。
+遵循 `.my-project/workflows/update-memory.md`。
 
 修改 `AGENTS.md` 这类高优先级规则文件前先询问。
 

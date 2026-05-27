@@ -1,25 +1,30 @@
 {
   "name": "common",
-  "description": "核心 canonical 文档，加上 harness 状态、可复用 workflows、文档和校验脚本。",
+  "description": "核心 Harness 项目框架：AGENTS、.harness、.my-project durable facts、workflows、docs 和治理脚本。",
   "files": [
     {"src": "common/AGENTS.md", "dest": "AGENTS.md"},
-    {"src": "common/PROJECT.md", "dest": "PROJECT.md"},
-    {"src": "common/DECISIONS.md", "dest": "DECISIONS.md"},
-    {"src": "common/TASKS.jsonl", "dest": "TASKS.jsonl"},
-    {"src": "common/SESSION_SUMMARY.md", "dest": "SESSION_SUMMARY.md"},
-    {"src": "common/RUNBOOK.md", "dest": "RUNBOOK.md"},
     {"src": "common/.harness", "dest": ".harness"},
-    {"src": "common/memory-bank/lessons-learned.md", "dest": "memory-bank/lessons-learned.md"},
-    {"src": "common/workflows", "dest": "workflows"},
-    {"src": "common/docs/workflow", "dest": "docs/workflow"},
-    {"src": "common/scripts/harness.py", "dest": "scripts/harness.py"},
-    {"src": "common/scripts/validate.sh", "dest": "scripts/validate.sh"},
-    {"src": "common/scripts/validate-governance.sh", "dest": "scripts/validate-governance.sh"},
-    {"src": "common/scripts/test.sh", "dest": "scripts/test.sh"}
+    {"src": "common/.my-project/PROJECT.md", "dest": ".my-project/PROJECT.md"},
+    {"src": "common/.my-project/DECISIONS.md", "dest": ".my-project/DECISIONS.md"},
+    {"src": "common/.my-project/RUNBOOK.md", "dest": ".my-project/RUNBOOK.md"},
+    {"src": "common/.my-project/TASKS.jsonl", "dest": ".my-project/TASKS.jsonl"},
+    {"src": "common/.my-project/SESSION_SUMMARY.md", "dest": ".my-project/SESSION_SUMMARY.md"},
+    {"src": "common/.my-project/path-registry.json", "dest": ".my-project/path-registry.json"},
+    {"src": "common/.my-project/memory", "dest": ".my-project/memory"},
+    {"src": "common/.my-project/goals", "dest": ".my-project/goals"},
+    {"src": "common/.my-project/skill-tests", "dest": ".my-project/skill-tests"},
+    {"src": "common/.my-project/raw", "dest": ".my-project/raw"},
+    {"src": "common/.my-project/workflows", "dest": ".my-project/workflows"},
+    {"src": "common/.my-project/docs/workflow", "dest": ".my-project/docs/workflow"},
+    {"src": "common/.my-project/scripts/harness.py", "dest": ".my-project/scripts/harness.py"},
+    {"src": "common/.my-project/scripts/validate.sh", "dest": ".my-project/scripts/validate.sh"},
+    {"src": "common/.my-project/scripts/validate-governance.sh", "dest": ".my-project/scripts/validate-governance.sh"},
+    {"src": "common/.my-project/scripts/test.sh", "dest": ".my-project/scripts/test.sh"}
   ],
   "next_steps": [
-    "先阅读 AGENTS.md、PROJECT.md 和 .harness/state.json。",
-    "使用 workflows/discovery.md 澄清项目上下文，并写入 .harness/intake/discovery.md。",
-    "在正式 specification 前运行 python3 scripts/harness.py ensure-discovery。"
+    "先阅读 AGENTS.md、.harness/state.json 和 .my-project/SESSION_SUMMARY.md；需要快速理解结构时先读 .my-project/raw/README.md。",
+    "如需启动可持续目标，使用 .my-project/workflows/goal-setting.md 形成目标记录，并在用户明确要求时调用 Codex goal 能力。",
+    "使用 .my-project/workflows/discovery.md 澄清项目上下文，并写入 .harness/intake/discovery.md。",
+    "在正式 specification 前运行 python3 .my-project/scripts/harness.py ensure-discovery。"
   ]
 }
