@@ -20,6 +20,8 @@ $ARGUMENTS
 
 先运行 `python3 .my-project/scripts/harness.py run-hook before_implement`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。
 
+只有 `$speckit-analyze` 已同步为 passed 且没有 pending analyze conflicts 时，才允许进入 implementation。
+
 **检查 extension hooks（在 implementation 之前）**：
 - Check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.before_implement` key

@@ -19,7 +19,10 @@
 7. `/plan-prep`
 8. `/speckit.plan`
 9. `/speckit.tasks`
-10. `/autopilot`
+10. `/speckit.analyze`
+11. `/autopilot`
+
+Spec Kit 核心链路必须串行；`/speckit.analyze` 未通过时，不得进入 implement。若 analyze 返回 CRITICAL/HIGH，先修正 spec/plan/tasks，再重新运行 tasks sync 和 analyze。
 
 ## Harness 约定
 

@@ -25,4 +25,5 @@ analyzer 负责在 implement 前做只读一致性分析。
 ## Rule
 
 - analyze 保持只读
+- 若发现 CRITICAL/HIGH 或大量结构性问题，必须返回 planner/对应角色修正；修正后重同步 tasks 并再次 analyze，直到 `passed`
 - 若任务面要改，交回 planner 或用户更新 `tasks.md`，再由 Harness 重同步 `.my-project/TASKS.jsonl`

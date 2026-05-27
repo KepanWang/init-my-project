@@ -19,6 +19,9 @@
 - `validate-governance` 现在读取 `.harness/state.json.context_budget` 中的预算值，并对 DECISIONS/RUNBOOK/SESSION_SUMMARY/lessons 这类 durable 文件给 soft cap warning。
 - checklist 规则已改为 active checklist + `checklists/archive/` / `Superseded: true`，implementation gate 只扫描 active checklist。
 - Codex/OpenCode profile 已强调主会话只做轻量调度；完整 spec/plan/tasks、Speckit 长步骤和大范围 artifact 由 skill、command 或 subagent 读取执行。
+- 已补充 Spec Kit 核心阶段串行规则：`specify -> clarify -> plan -> tasks -> analyze -> implement`，不得并行派发 plan/tasks/analyze/implement。
+- Harness 新增 `ensure-analyze`，并强化 `sync-plan`、`sync-tasks`、`sync-analyze` 前序 gate；analyze blocked 会保留 pending conflicts，implement 前置 hook 会阻断。
+- OpenCode 的 Speckit handoff 不再自动 `send: true`，tasks 也不再直接 handoff 到 implement，避免跳过 analyze。
 
 ## 验证
 
@@ -41,6 +44,8 @@
 - Passing: TASKS active window 回归，15 个 open harness tasks 在窗口 7 + manual window 2 时输出 9 条 JSONL，state 记录 total/open/emitted/retained 元数据
 - Passing: context budget 回归，`agents_max_lines=1` 会阻断 validation，`durable_soft_tokens=1` 只输出 durable soft warning 并通过
 - Passing: 六个 profile 最新导出回归：`minimal`、`common`、`opencode`、`codex`、`opencode-full`、`codex-full`
+- Passing: serial gate 回归，`sync-tasks` 在 plan gate 前失败，`before_analyze` 在 tasks gate 前失败，blocked analyze 会阻断 `before_implement`，passed analyze 会清空 conflicts 并打开 implement gate
+- Passing: 六个 profile 串行规则更新后再次导出并通过 `validate-governance`
 
 ## 当前状态
 

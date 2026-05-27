@@ -14,6 +14,8 @@
 
 主会话是 router/CEO，不是长上下文 worker；默认产物是派工、阶段判断、风险判断和 closeout。完整 `spec.md`、`plan.md`、`tasks.md` 或 Speckit 长步骤文件由对应 skill/subagent 读取。
 
+Speckit 核心链路必须串行；`analyze` 未通过或仍有 CRITICAL/HIGH 时，不得进入 `$speckit-implement`。
+
 ## Core Shape
 
 - 不导出外部 `run-worker.sh`、`run-cto-loop.sh` 这类 CLI 子进程脚本。

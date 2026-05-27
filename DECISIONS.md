@@ -2,6 +2,14 @@
 
 在此记录长期有效的仓库决策。
 
+## 2026-05-28: Spec Kit 阶段串行化并以 analyze 作为 implement 前置门
+
+- Status: accepted
+- Context: 主会话若把 plan、tasks、analyze、implement 同时派发给 subagent，后续阶段会读不到前序产物或跳过分析反馈，导致 tasks 信息不足、analyze 未充分闭环就进入实现。
+- Decision: Spec Kit 核心链路强制串行：`specify -> clarify -> plan -> tasks -> analyze -> implement`。Harness 增加 `ensure-analyze` gate，并让 `sync-plan`、`sync-tasks`、`sync-analyze` 校验前序 gate；OpenCode 自动 handoff 不再 `send: true`，tasks 不再直接 handoff 到 implement。
+- Rationale: plan/tasks/analyze 是数据依赖链，不是可并行拆分的独立任务。只有 analyze passed 且 pending conflicts 清空时，implementation 才有足够可靠的输入。
+- Consequences: analyze blocked 时必须回到 planner 或对应 subagent 修正 spec/plan/tasks，重新同步并 rerun analyze，直到没有 CRITICAL/HIGH 或大量结构性问题后才能 implement。
+
 ## 2026-05-28: 窗口化任务与主会话轻量调度
 
 - Status: accepted

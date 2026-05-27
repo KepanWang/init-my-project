@@ -17,6 +17,8 @@ metadata:
 
 凡下一步属于 `specify / clarify / plan / tasks / analyze` 阶段，必须显式调用 `$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks` 或 `$speckit-analyze`；不要把这些阶段简化成普通的 plan 或 task list。
 
+核心阶段必须串行，不得同时派发 plan/tasks/analyze/implement。若 analyze blocked，先派 planner/相关角色修正，再重新 analyze；只有 passed 才能 implement。
+
 结束本轮实现前必须运行 `python3 .my-project/scripts/harness.py closeout`。
 
 复杂实现完成后先安排 reviewer 做需求一致性和代码质量审查，再安排 tester 复验。结束本轮工作前运行 `python3 .my-project/scripts/harness.py closeout`，由它自动选择 session closeout 或 feature closeout。输出已变更内容、review 结论、已验证内容、剩余事项和 blockers。

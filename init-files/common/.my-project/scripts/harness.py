@@ -587,7 +587,10 @@ def sync_spec(args: argparse.Namespace) -> None:
         state["delta_scope"] = None
         state["affected_artifacts"] = []
     state["phase_gates"]["spec"] = True
-    state["phase_gates"]["plan"] = not parsed["clarifications"] and not contains_placeholders(parsed["text"])
+    state["phase_gates"]["plan"] = False
+    state["phase_gates"]["tasks"] = False
+    state["phase_gates"]["analyze"] = False
+    state["phase_gates"]["implement"] = False
     state["project_stage"] = "spec"
     state["last_sync"]["spec"] = utc_now()
     update_project_status(state)
@@ -631,6 +634,8 @@ def sync_plan(args: argparse.Namespace) -> None:
     del args
     ensure_core_files()
     state = load_state()
+    if not state.get("phase_gates", {}).get("spec"):
+        raise HarnessError("spec gate has not passed; run sync-spec before sync-plan")
     paths = parse_feature_paths(state, required_keys=["FEATURE_SPEC", "IMPL_PLAN"])
     plan_path = Path(paths["IMPL_PLAN"])
     parsed = parse_plan_file(plan_path)
@@ -667,7 +672,9 @@ def sync_plan(args: argparse.Namespace) -> None:
         state,
     )
     state["phase_gates"]["plan"] = True
-    state["phase_gates"]["tasks"] = "NEEDS CLARIFICATION" not in parsed["text"]
+    state["phase_gates"]["tasks"] = False
+    state["phase_gates"]["analyze"] = False
+    state["phase_gates"]["implement"] = False
     state["project_stage"] = "plan"
     state["last_sync"]["plan"] = utc_now()
     update_project_status(state)
@@ -683,6 +690,8 @@ def ensure_plan(args: argparse.Namespace) -> None:
     plan_path = Path(parse_feature_paths(state, required_keys=["FEATURE_SPEC", "IMPL_PLAN"])["IMPL_PLAN"])
     parsed = parse_plan_file(plan_path)
     blockers: list[str] = []
+    if not state.get("phase_gates", {}).get("plan"):
+        blockers.append("plan gate has not passed; run sync-plan after /speckit-plan before task generation")
     for key in ["Language/Version", "Primary Dependencies", "Testing", "Target Platform", "Project Type"]:
         value = parsed.get(key, "")
         if not value or "NEEDS CLARIFICATION" in value:
@@ -804,6 +813,8 @@ def sync_tasks(args: argparse.Namespace) -> None:
     del args
     ensure_core_files()
     state = load_state()
+    if not state.get("phase_gates", {}).get("plan"):
+        raise HarnessError("plan gate has not passed; run sync-plan before sync-tasks")
     paths = parse_feature_paths(state)
     tasks_path = Path(paths["TASKS"])
     parsed = parse_tasks_file(tasks_path)
@@ -831,9 +842,37 @@ def ensure_tasks_freshness(state: dict[str, Any], tasks_path: Path) -> None:
     state["tasks_sync"]["stale"] = False
 
 
+def ensure_analyze(args: argparse.Namespace) -> None:
+    del args
+    ensure_core_files()
+    state = load_state()
+    blockers: list[str] = []
+    if not state.get("current_feature"):
+        blockers.append("current feature is missing; run sync-spec first")
+    if not state.get("phase_gates", {}).get("plan"):
+        blockers.append("plan gate has not passed; finish /speckit-plan and sync-plan before analyze")
+    if not state.get("phase_gates", {}).get("tasks"):
+        blockers.append("tasks gate has not passed; finish /speckit-tasks and sync-tasks before analyze")
+    if state.get("current_feature"):
+        try:
+            tasks_path = Path(parse_feature_paths(state)["TASKS"])
+            ensure_tasks_freshness(state, tasks_path)
+        except HarnessError as exc:
+            blockers.append(str(exc))
+    if blockers:
+        save_state(state)
+        raise HarnessError("; ".join(blockers))
+    save_state(state)
+    print("analyze gate ready")
+
+
 def sync_analyze(args: argparse.Namespace) -> None:
     ensure_core_files()
     state = load_state()
+    if not state.get("phase_gates", {}).get("plan"):
+        raise HarnessError("plan gate has not passed; run sync-plan before sync-analyze")
+    if not state.get("phase_gates", {}).get("tasks"):
+        raise HarnessError("tasks gate has not passed; run sync-tasks before sync-analyze")
     tasks_path = Path(parse_feature_paths(state)["TASKS"])
     ensure_tasks_freshness(state, tasks_path)
     status = args.status
@@ -842,8 +881,7 @@ def sync_analyze(args: argparse.Namespace) -> None:
         state["phase_gates"]["analyze"] = True
         state["phase_gates"]["implement"] = bool(state.get("active_queue")) and bool(state.get("validate_command"))
         state["project_stage"] = "analyze"
-        if summary:
-            state["pending_conflicts"] = [item for item in state.get("pending_conflicts", []) if item != summary]
+        state["pending_conflicts"] = []
     else:
         state["phase_gates"]["analyze"] = False
         state["phase_gates"]["implement"] = False
@@ -871,6 +909,8 @@ def ensure_tasks(args: argparse.Namespace) -> None:
         blockers.append("validate command is missing")
     if not state.get("phase_gates", {}).get("analyze"):
         blockers.append("analyze gate has not passed; run sync-analyze --status passed first")
+    if state.get("pending_conflicts"):
+        blockers.append("pending analyze conflicts exist; rerun analyze until it passes")
     if state.get("current_feature"):
         try:
             tasks_path = Path(parse_feature_paths(state)["TASKS"])
@@ -965,6 +1005,7 @@ HOOK_COMMANDS: dict[str, list[str] | None] = {
     "speckit.harness.ensure.discovery": ["ensure-discovery"],
     "speckit.harness.ensure.spec": ["ensure-spec"],
     "speckit.harness.ensure.plan": ["ensure-plan"],
+    "speckit.harness.ensure.analyze": ["ensure-analyze"],
     "speckit.harness.ensure.tasks": ["ensure-tasks"],
     "speckit.harness.sync.spec": ["sync-spec"],
     "speckit.harness.sync.plan": ["sync-plan"],
@@ -1048,6 +1089,8 @@ def closeout_blockers(state: dict[str, Any], *, require_analyze: bool) -> list[s
         blockers.append("review feedback is still pending; clear .harness/intake/review-feedback.md first")
     if pending_review_items():
         blockers.append("pending promotion items still exist; clear .harness/pending-review.md first")
+    if state.get("pending_conflicts"):
+        blockers.append("pending analyze conflicts exist; rerun analyze until it passes")
     if require_analyze and state.get("active_queue") and not state.get("phase_gates", {}).get("analyze"):
         blockers.append("analyze gate has not passed")
     return blockers
@@ -1415,6 +1458,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("sync-plan").set_defaults(func=sync_plan)
     subparsers.add_parser("ensure-plan").set_defaults(func=ensure_plan)
     subparsers.add_parser("sync-tasks").set_defaults(func=sync_tasks)
+    subparsers.add_parser("ensure-analyze").set_defaults(func=ensure_analyze)
 
     sync_analyze_parser = subparsers.add_parser("sync-analyze")
     sync_analyze_parser.add_argument("--status", choices=["passed", "blocked"], required=True)

@@ -18,6 +18,8 @@
 - 新会话或新工作段开始时，先判断 active goal 是否存在、是否完成、是否需要替换；目标变化要写入 `.my-project/goals/`。
 - 进入 Speckit 阶段时使用对应命令：`/speckit.specify`、`/speckit.clarify`、`/speckit.plan`、`/speckit.tasks`、`/speckit.analyze`；不要把这些阶段简化成普通 plan 或 task list。
 - Speckit command 遇到 mandatory Harness hook 时，直接运行对应 `python3 .my-project/scripts/harness.py ...` 命令；不要只输出 `EXECUTE_COMMAND`。
+- Speckit 核心阶段必须串行：`specify -> clarify -> plan -> tasks -> analyze -> implement`；不得并行派发 tasks/analyze/implement。
+- analyze 若发现 CRITICAL/HIGH 或大量结构性问题，先回到 plan/tasks 修正，再重新运行 `/speckit.analyze`，直到通过后才 implement。
 - accepted discovery 必须写入 `.harness/intake/discovery.md`，再运行 `python3 .my-project/scripts/harness.py ensure-discovery`。
 - `specs/<feature>/tasks.md` 是任务唯一 canonical source；`.my-project/TASKS.jsonl` 只保留 active window 派生活动工作集。
 - 小修改若不需要改 spec，可直接执行，但默认补最小回归验证。

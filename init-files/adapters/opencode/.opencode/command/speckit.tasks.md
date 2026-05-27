@@ -4,11 +4,6 @@ handoffs:
   - label: 分析一致性
     agent: speckit.analyze
     prompt: 执行项目一致性分析
-    send: true
-  - label: 实现项目
-    agent: speckit.implement
-    prompt: 分阶段开始实现
-    send: true
 ---
 
 ## 用户输入
@@ -125,6 +120,8 @@ $ARGUMENTS
        EXECUTE_COMMAND: {command}  # non-Harness hooks only; Harness hooks must run directly
        ```
     - 如果没有注册任何 hook，或 `.specify/extensions.yml` 不存在，则静默跳过
+
+完成 tasks sync 后，下一步必须是 `/speckit.analyze`。不得并行或直接启动 `/speckit.implement`。
 
 任务生成上下文：$ARGUMENTS
 

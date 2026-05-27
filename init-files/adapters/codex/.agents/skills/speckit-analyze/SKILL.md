@@ -196,7 +196,7 @@ Output a Markdown report (no file writes) with the following structure:
 
 At end of report, output a concise Next Actions block:
 
-- If CRITICAL issues exist: Recommend resolving before `/speckit-implement`
+- If CRITICAL/HIGH issues exist: Mark analyze as blocked, dispatch planner/owner to fix spec/plan/tasks, then rerun analyze before `/speckit-implement`
 - If only LOW/MEDIUM: User may proceed, but provide improvement suggestions
 - Provide explicit command suggestions: e.g., "Run /speckit-specify with refinement", "Run /speckit-plan to adjust architecture", "Manually edit tasks.md to add coverage for 'performance-metrics'"
 
@@ -207,6 +207,8 @@ Ask the user: "Would you like me to suggest concrete remediation edits for the t
 ### 9. 检查 extension hooks
 
 汇报后，根据 findings 直接运行 Harness 同步命令：若存在未解决 CRITICAL / HIGH，运行 `python3 .my-project/scripts/harness.py sync-analyze --status blocked --summary "<one-line blocker summary>"`；若足以进入实现，运行 `python3 .my-project/scripts/harness.py sync-analyze --status passed`。`speckit.harness.sync.analyze` 需要分析结论作为参数，因此不要只输出 `EXECUTE_COMMAND`。
+
+如果状态是 blocked，不得进入 implement。先让 planner 或对应 subagent 修正受影响的 spec/plan/tasks，必要时重新运行 tasks sync，然后再次运行本 analyze，直到 `sync-analyze --status passed`。
 
 After reporting, check if `.specify/extensions.yml` exists in the project root.
 - If it exists, read it and look for entries under the `hooks.after_analyze` key

@@ -7,7 +7,6 @@ handoffs:
   - label: 澄清规格需求
     agent: speckit.clarify
     prompt: 澄清规格需求
-    send: true
 ---
 
 ## 用户输入

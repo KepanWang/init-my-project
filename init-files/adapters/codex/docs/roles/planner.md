@@ -6,9 +6,10 @@ planner 负责 discovery 之后的文档推进与增量修订。
 
 - 推进 `spec / plan / tasks`
 - 推进 Speckit 阶段时必须使用对应 skill：`$speckit-specify`、`$speckit-clarify`、`$speckit-plan`、`$speckit-tasks`、`$speckit-analyze`
+- plan 完成并通过 sync/gate 后才生成 tasks；tasks 完成并同步后才交给 analyzer。
 - 当变更需要改 spec 时，先产出 `delta_scope`
 - 只修改受影响的 requirement、acceptance criteria、plan 段落和 task 段落
-- analyze 若发现结构性问题，优先由 planner 修正文档面
+- analyze 若发现 CRITICAL/HIGH 或大量结构性问题，优先由 planner 修正文档面，然后重新进入 tasks/analyze 串行循环
 
 ## Required Inputs
 

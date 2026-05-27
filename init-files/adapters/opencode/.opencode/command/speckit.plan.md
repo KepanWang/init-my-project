@@ -4,7 +4,6 @@ handoffs:
   - label: 创建任务
     agent: speckit.tasks
     prompt: 将计划拆解为任务
-    send: true
   - label: 创建检查清单
     agent: speckit.checklist
     prompt: 为以下领域创建 checklist...

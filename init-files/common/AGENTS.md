@@ -19,6 +19,8 @@
 - 新会话或新工作段开始时，先判断 active goal 是否存在、是否完成、是否需要替换；目标变化要写入 `.my-project/goals/`。
 - accepted discovery 必须写入 `.harness/intake/discovery.md`，再运行 `python3 .my-project/scripts/harness.py ensure-discovery`。
 - 若存在当前 feature，`specs/<feature>/tasks.md` 是任务唯一 canonical source；`.my-project/TASKS.jsonl` 只保留 active window 派生活动工作集。
+- Spec Kit 核心阶段必须串行：`specify -> clarify -> plan -> tasks -> analyze -> implement`；前一阶段 sync/gate 未完成时，不得并行启动后续阶段。
+- analyze 若发现 CRITICAL/HIGH 或大量结构性问题，必须先回到对应执行单元修正并重新 analyze，直到通过后才进入 implement。
 - 小修改若不需要改 spec，可直接执行，但默认补最小回归验证。
 - 若修改需要改 spec，先生成 `delta_scope`，后续只改受影响的 spec / plan / tasks 片段，不全量重写。
 - 人工验收反馈必须写入 `.harness/intake/review-feedback.md`，并同步 review feedback 状态；不要只留在聊天里。

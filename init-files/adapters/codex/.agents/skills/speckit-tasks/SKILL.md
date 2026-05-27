@@ -62,6 +62,8 @@ $ARGUMENTS
    - 格式校验结果：确认所有 tasks 都符合 checklist 格式
 6. **检查 extension hooks**：`tasks.md` 生成后，先运行 `python3 .my-project/scripts/harness.py run-hook after_tasks`。如果命令失败，停止并修复报告的 Harness blocker；不要只输出 `EXECUTE_COMMAND` 后继续。再按与前置 hook 相同的规则检查其他非 Harness hook。
 
+完成 tasks sync 后，下一步必须是 `$speckit-analyze`。不得并行或直接启动 `$speckit-implement`。
+
 任务生成上下文：$ARGUMENTS
 
 生成的 `tasks.md` 应当可以直接执行。每个任务都必须足够具体，使 LLM 在不依赖额外上下文的情况下也能完成。

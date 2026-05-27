@@ -23,6 +23,8 @@
 - Codex 自动执行或调度 subagent 时，凡涉及 `specify / clarify / plan / tasks / analyze` 阶段，必须显式走对应 Speckit skill，而不是泛化成普通的 plan 或 task list。
 - Codex 主会话默认是 CEO/orchestrator；产品、架构、客户体验、工程、测试、review 等具体工作优先交给对应 subagent。
 - Codex 主会话只读取轻量治理入口、必要片段和 subagent 返回摘要；完整 spec/plan/tasks 或 Speckit 长步骤由对应 skill/subagent 读取和执行。
+- Speckit 核心阶段必须串行执行：`specify -> clarify -> plan -> tasks -> analyze -> implement`；不得并行派发 plan/tasks/analyze/implement。
+- analyze 若发现 CRITICAL/HIGH 或大量结构性问题，必须交给 planner/对应 subagent 修正后重新 analyze，直到通过后才进入 implement。
 - 创建或修改项目内 skill 时，必须补充触发测试思路；测试优先由 subagent 或独立会话执行，避免主流程长期持有测试上下文。
 - `init-files/common/AGENTS.md` 只承载工具中立的共享项目规则、事实源与停止条件，不承载固定角色人格。
 - 需要 Speckit、subagent、slash command 或其他工具专属规则时，放入 profile 专属 `init-files/adapters/<tool>/AGENTS.md` 或 tooling guide。

@@ -156,7 +156,7 @@ $ARGUMENTS
 
 在报告结尾输出一个简洁的“后续动作”区块：
 
-- If CRITICAL issues exist: Recommend resolving before `/speckit.implement`
+- If CRITICAL/HIGH issues exist: Mark analyze as blocked, return to plan/tasks remediation, then rerun analyze before `/speckit.implement`
 - If only LOW/MEDIUM: User may proceed, but provide improvement suggestions
 - Provide explicit command suggestions: e.g., "Run /speckit.specify with refinement", "Run /speckit.plan to adjust architecture", "Manually edit tasks.md to add coverage for 'performance-metrics'"
 
@@ -167,6 +167,8 @@ $ARGUMENTS
 ### 9. 同步 Harness analyze 状态
 
 根据 findings 直接运行 Harness 同步命令：若存在未解决 CRITICAL / HIGH，运行 `python3 .my-project/scripts/harness.py sync-analyze --status blocked --summary "<one-line blocker summary>"`；若足以进入实现，运行 `python3 .my-project/scripts/harness.py sync-analyze --status passed`。`speckit.harness.sync.analyze` 需要分析结论作为参数，因此不要只输出 `EXECUTE_COMMAND`。
+
+如果状态是 blocked，不得进入 implement。先修正受影响的 spec/plan/tasks，必要时重新运行 tasks sync，然后再次运行 `/speckit.analyze`，直到 `sync-analyze --status passed`。
 
 ## 操作原则
 
