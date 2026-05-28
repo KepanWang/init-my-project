@@ -5,8 +5,9 @@ Harness 把 bootstrap 从“建议型 scaffold”收敛为“少量 canonical �
 ## 新项目
 
 - 直接重新导出新 profile。
+- 默认导出使用 `codex`。
 - OpenCode 使用 `opencode` / `opencode-full`。
-- Codex App / CLI 必须显式使用 `codex` / `codex-full`。
+- Codex full 变体使用 `codex-full`。
 
 ## 旧项目审计
 

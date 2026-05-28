@@ -41,9 +41,9 @@ init-my-project <target> [profile] [options]
 
 规则：
 - 第一个位置参数是目标目录，必填。
-- 第二个位置参数是 profile，可选，默认 `opencode`。
+- 第二个位置参数是 profile，可选，默认 `codex`。
 - 常用 profile：`minimal`、`common`、`opencode`、`codex`、`opencode-full`、`codex-full`。
-- 如果你的实际工作环境是 Codex App 或 Codex CLI，必须显式使用 `codex` 或 `codex-full`；默认 profile 不会自动切换。
+- 如果你的实际工作环境是 OpenCode，必须显式使用 `opencode` 或 `opencode-full`；默认 profile 不会自动切换。
 - 旧的额外版本选择参数已不再需要；现在 `codex` / `codex-full` 直接导出 canonical 框架。
 - bundle 安装只改变安装方式，不改变 profile 选择方式。
 
@@ -62,25 +62,25 @@ init-my-project <target> [profile] [options]
 ```bash
 git clone ssh://wonka@mac-hulk:222/wonka/init-my-project.git
 cd init-my-project
+./init-my-project /path/to/target --no-git-init
+```
+
+如果目标环境是 OpenCode，显式选择 OpenCode profile：
+
+```bash
 ./init-my-project /path/to/target opencode --no-git-init
 ```
 
 预览导出：
 
 ```bash
-./init-my-project /path/to/target opencode --dry-run --no-git-init
-```
-
-如果目标环境是 Codex：
-
-```bash
-./init-my-project /path/to/target codex --no-git-init
+./init-my-project /path/to/target --dry-run --no-git-init
 ```
 
 ### B. 已安装系统命令时，强制从仓库拉取最新模板再导出
 
 ```bash
-init-my-project /path/to/target opencode \
+init-my-project /path/to/target \
   --repo 'ssh://wonka@mac-hulk:222/wonka/init-my-project.git' \
   --ref main \
   --no-git-init
@@ -192,7 +192,7 @@ cd /tmp/init-my-project
 
 ```bash
 bash -n init-my-project
-./init-my-project /tmp/init-my-project-test opencode --local-source . --dry-run --no-git-init
+./init-my-project /tmp/init-my-project-test --local-source . --dry-run --no-git-init
 ./scripts/package-bundle.sh
 ./dist/install-from-tarball.sh --prefix /tmp/init-my-project-prefix
 /tmp/init-my-project-prefix/bin/init-my-project /tmp/init-my-project-out minimal --no-git-init

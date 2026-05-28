@@ -22,6 +22,7 @@
 - 已补充 Spec Kit 核心阶段串行规则：`specify -> clarify -> plan -> tasks -> analyze -> implement`，不得并行派发 plan/tasks/analyze/implement。
 - Harness 新增 `ensure-analyze`，并强化 `sync-plan`、`sync-tasks`、`sync-analyze` 前序 gate；analyze blocked 会保留 pending conflicts，implement 前置 hook 会阻断。
 - OpenCode 的 Speckit handoff 不再自动 `send: true`，tasks 也不再直接 handoff 到 implement，避免跳过 analyze。
+- 默认导出 profile 已从 `opencode` 改为 `codex`；OpenCode 仍通过显式 `opencode` / `opencode-full` 保留。
 
 ## 验证
 
@@ -46,6 +47,7 @@
 - Passing: 六个 profile 最新导出回归：`minimal`、`common`、`opencode`、`codex`、`opencode-full`、`codex-full`
 - Passing: serial gate 回归，`sync-tasks` 在 plan gate 前失败，`before_analyze` 在 tasks gate 前失败，blocked analyze 会阻断 `before_implement`，passed analyze 会清空 conflicts 并打开 implement gate
 - Passing: 六个 profile 串行规则更新后再次导出并通过 `validate-governance`
+- Passing: 默认导出回归，`./init-my-project <target> --no-git-init` 导出 Codex profile，包含 `.agents/` 与 Codex tooling，不导出 `.opencode/`
 
 ## 当前状态
 

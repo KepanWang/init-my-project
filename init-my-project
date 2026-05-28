@@ -33,16 +33,16 @@ usage() {
     '' \
     '  init-my-project <target> [profile]' \
     '    # 作用：导出 canonical 文档、.harness 状态、workflows、adapter scaffold，以及 profile 对应的 IDE 使用指南。' \
-    '    # 默认 profile：opencode。若工作环境是 Codex App / CLI，请显式使用 codex 或 codex-full。' \
+    '    # 默认 profile：codex。若工作环境是 OpenCode，请显式使用 opencode 或 opencode-full。' \
     '' \
     '状态机阶段：' \
     '    ↓' \
     '  constitution' \
     '    # 作用：初始化项目原则；after_constitution hook 会建立 .harness/state.json 与 managed blocks。' \
     '' \
-    '  discovery -> spec-prep -> specify -> clarify -> plan-prep -> plan -> tasks -> autopilot' \
+    '  discovery -> spec-prep -> specify -> clarify -> plan-prep -> plan -> tasks -> analyze -> autopilot' \
     '    # 作用：按 Spec Kit 主线细化需求并执行实现。' \
-    '    # 门禁：before_specify / before_plan / before_tasks / before_implement 都会自动检查 harness state。' \
+    '    # 门禁：before_specify / before_plan / before_tasks / before_analyze / before_implement 都会自动检查 harness state。' \
     '    # 自动同步：after_specify / after_plan / after_tasks / after_implement 会自动同步 durable facts，并由 closeout 自动选择 session 或 feature 收尾。' \
     '' \
     '关键导出结果：' \
@@ -60,17 +60,17 @@ usage() {
     '    ↓' \
     '把 init-files/ 中的项目基础 profile 导出到目标目录。' \
     '第一个位置参数是必填的目标路径；当前目录请使用 `.`。' \
-    '第二个位置参数是 profile，默认值为 `opencode`。' \
+    '第二个位置参数是 profile，默认值为 `codex`。' \
     '' \
     '示例：' \
     "  ${script_name} ." \
-    "  ${script_name} /path/to/project opencode-full --force" \
-    "  ${script_name} . codex --no-git-init" \
+    "  ${script_name} /path/to/project codex-full --force" \
+    "  ${script_name} . opencode --no-git-init" \
     '' \
     '选项：' \
     '  --type TYPE        显式指定导出 profile；会覆盖位置参数中的 profile' \
     '                     可选值：minimal、common、opencode、codex、opencode-full、codex-full' \
-    '                     默认仍是 opencode；Codex App / CLI 请显式选择 codex 或 codex-full' \
+    '                     默认是 codex；OpenCode 请显式选择 opencode 或 opencode-full' \
     '                     opencode/codex 导出各自唯一的 tooling 指南，不会同时导出两份' \
     '  --target DIR       目标目录' \
     "  --repo URL         要 clone 的模板仓库（默认：${DEFAULT_TEMPLATE_REPO}）" \
@@ -91,7 +91,7 @@ usage() {
 
 force=0
 dry_run=0
-type="opencode"
+type="codex"
 target_dir=""
 template_repo="${INIT_MY_PROJECT_REPO:-${DEFAULT_TEMPLATE_REPO}}"
 template_ref="${INIT_MY_PROJECT_REF:-${DEFAULT_TEMPLATE_REF}}"

@@ -97,11 +97,11 @@
 - 本机复制安装：`./scripts/install-bundle.sh`
 - 构建分发包：`./scripts/package-bundle.sh`
 - 从 tarball 安装：`./dist/install-from-tarball.sh`
-- 预览导出：`init-my-project /path/to/target opencode --dry-run --no-git-init`
-- 导出默认 OpenCode 模板：`init-my-project /path/to/target`
-- 预览 Codex 导出：`init-my-project /path/to/target codex --dry-run --no-git-init`
+- 预览默认 Codex 导出：`init-my-project /path/to/target --dry-run --no-git-init`
+- 导出默认 Codex 模板：`init-my-project /path/to/target`
+- 预览 OpenCode 导出：`init-my-project /path/to/target opencode --dry-run --no-git-init`
 - 导出最小模板：`init-my-project /path/to/target minimal`
-- 导出时强制覆盖：`init-my-project /path/to/target opencode --force`
+- 导出时强制覆盖：`init-my-project /path/to/target --force`
 
 ## 文件地图
 

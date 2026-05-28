@@ -2,6 +2,14 @@
 
 在此记录长期有效的仓库决策。
 
+## 2026-05-28: 默认导出 profile 改为 Codex
+
+- Status: accepted
+- Context: 当前 canonical 框架围绕 Codex 主会话、内建 subagent、skills 与 Harness/Speckit 串行 gate 展开；OpenCode 仍受支持，但不再是默认工作入口。
+- Decision: `init-my-project <target>` 默认导出 `codex` profile；OpenCode 通过显式 `opencode` / `opencode-full` 保留。
+- Rationale: 默认值应匹配主要使用工具和主会话调度模型，减少每次启动新项目时都要手动指定 `codex` 的成本。
+- Consequences: CLI help、README、AGENTS 常用命令与迁移说明同步更新；旧历史决策中关于当时 opencode 默认值的记录保留为历史。
+
 ## 2026-05-28: Spec Kit 阶段串行化并以 analyze 作为 implement 前置门
 
 - Status: accepted
